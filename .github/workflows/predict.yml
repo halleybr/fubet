@@ -1,66 +1,38 @@
 name: Daily Predictions
 
 on:
+  workflow_dispatch:
   schedule:
     - cron: "0 8 * * *"
-  workflow_dispatch:
 
 jobs:
   predict:
     runs-on: ubuntu-latest
-
+    
     steps:
-      - name: Checkout ML repo
-        uses: actions/checkout@v3
-
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-
+          python-version: '3.11'
+      
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install pandas numpy scikit-learn xgboost joblib
-
-      - name: Debug - Check directory structure
+      
+      - name: Run prediction script
+        run: python footy_oracle_v2/scripts/run_daily_predictions.py
+      
+      - name: List generated files
         run: |
-          echo "=== Current directory ==="
-          pwd
-          echo ""
-          echo "=== Repository structure ==="
-          ls -la
-          echo ""
-          echo "=== footy_oracle_v2 directory ==="
-          ls -la footy_oracle_v2/
-          echo ""
-          echo "=== scripts directory ==="
-          ls -la footy_oracle_v2/scripts/
-          echo ""
-          echo "=== shared directory (should exist now) ==="
-          ls -la shared/ || echo "shared/ does not exist"
-
-      - name: Run daily prediction script
-        run: |
-          python footy_oracle_v2/scripts/run_daily_predictions.py
-
-      - name: Verify JSON outputs
-        run: |
-          echo "=== Generated Files ==="
+          echo "Generated files:"
           ls -lh shared/ml_outputs/
-          echo ""
-          echo "=== predictions.json preview ==="
-          head -n 20 shared/ml_outputs/predictions.json
-          echo ""
-          echo "=== golden_bets.json preview ==="
-          head -n 20 shared/ml_outputs/golden_bets.json
-          echo ""
-          echo "=== value_bets.json preview ==="
-          head -n 20 shared/ml_outputs/value_bets.json
-
-      - name: Upload ML outputs as artifacts
-        uses: actions/upload-artifact@v3
+      
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
         with:
           name: ml-outputs
           path: shared/ml_outputs/*.json
-          retention-days: 7
