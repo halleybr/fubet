@@ -25,7 +25,7 @@ jobs:
 
       - name: Run daily prediction script
         run: |
-          python footy_oracle_v2/scripts/run_daily_predictions_v3.py
+          python footy_oracle_v2/scripts/run_daily_predictions.py
 
       - name: Checkout frontend repo
         uses: actions/checkout@v3
@@ -34,9 +34,13 @@ jobs:
           token: ${{ secrets.PAT_TOKEN }}
           path: frontend
 
+      - name: Create ml_outputs directory in frontend
+        run: |
+          mkdir -p frontend/public/ml_outputs
+
       - name: Copy ML outputs to frontend
         run: |
-          cp -r shared/ml_outputs/*.json frontend/public/ml_outputs/
+          cp shared/ml_outputs/*.json frontend/public/ml_outputs/
 
       - name: Commit frontend updates
         run: |
@@ -44,7 +48,7 @@ jobs:
           git config user.name "GitHub Actions"
           git config user.email "actions@github.com"
           git add public/ml_outputs/*.json
-          git commit -m "Auto-update ML outputs"
+          git diff --quiet && git diff --staged --quiet || git commit -m "🤖 Auto-update ML outputs - $(date +'%Y-%m-%d %H:%M:%S')"
           git push
         env:
           PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
