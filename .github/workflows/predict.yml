@@ -31,6 +31,29 @@ jobs:
           echo "Generated files:"
           ls -lh shared/ml_outputs/
       
+      - name: Checkout frontend repo
+        uses: actions/checkout@v4
+        with:
+          repository: dannythehat/footy-oracle-v2
+          token: ${{ secrets.GITHUB_TOKEN }}
+          path: frontend
+      
+      - name: Copy ML outputs to frontend
+        run: |
+          mkdir -p frontend/public/ml_outputs
+          cp shared/ml_outputs/*.json frontend/public/ml_outputs/
+          echo "Files copied to frontend:"
+          ls -lh frontend/public/ml_outputs/
+      
+      - name: Commit and push to frontend
+        run: |
+          cd frontend
+          git config user.name "Footy Oracle Bot"
+          git config user.email "bot@footyoracle.com"
+          git add public/ml_outputs/*.json
+          git commit -m "Update ML predictions - $(date +'%Y-%m-%d %H:%M:%S')" || echo "No changes to commit"
+          git push
+      
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
