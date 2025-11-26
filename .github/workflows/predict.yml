@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: dannythehat/footy-oracle-v2
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.FRONTEND_PUSH_TOKEN }}
           path: frontend
       
       - name: Copy ML outputs to frontend
