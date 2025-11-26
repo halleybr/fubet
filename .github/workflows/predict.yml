@@ -3,7 +3,7 @@ name: Daily Predictions (REAL DATA)
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 8 * * *"
+    - cron: "0 6 * * *"  # 8am Sofia time (UTC+2)
 
 jobs:
   predict:
@@ -23,18 +23,50 @@ jobs:
           python -m pip install --upgrade pip
           pip install pandas numpy scikit-learn xgboost joblib requests
       
+      - name: Verify models exist
+        run: |
+          echo "Checking for ML models..."
+          ls -lh footy_oracle_v2/models/
+          
+          # Check required models
+          for model in over25.pkl btts.pkl corners_over95.pkl cards_over35.pkl; do
+            if [ -f "footy_oracle_v2/models/$model" ]; then
+              echo "✅ $model found"
+            else
+              echo "⚠️ $model missing - predictions may use fallback"
+            fi
+          done
+      
       - name: Run REAL prediction script with API-Football
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
-        run: python footy_oracle_v2/scripts/run_real_predictions.py
-      
-      - name: List generated files
         run: |
-          echo "Generated files:"
-          ls -lh shared/ml_outputs/
-          echo ""
-          echo "Preview predictions.json:"
-          head -50 shared/ml_outputs/predictions.json
+          echo "Starting real predictions pipeline..."
+          python footy_oracle_v2/scripts/run_real_predictions.py
+        continue-on-error: false
+      
+      - name: Verify outputs generated
+        run: |
+          echo "Checking generated outputs..."
+          if [ -d "shared/ml_outputs" ]; then
+            echo "✅ Output directory exists"
+            ls -lh shared/ml_outputs/
+            
+            # Verify key files
+            for file in predictions.json golden_bets.json value_bets.json; do
+              if [ -f "shared/ml_outputs/$file" ]; then
+                echo "✅ $file generated"
+                echo "Preview of $file:"
+                head -20 "shared/ml_outputs/$file"
+              else
+                echo "❌ $file missing!"
+                exit 1
+              fi
+            done
+          else
+            echo "❌ Output directory not created!"
+            exit 1
+          fi
       
       - name: Checkout frontend repo
         uses: actions/checkout@v4
@@ -56,11 +88,51 @@ jobs:
           git config user.name "Footy Oracle Bot"
           git config user.email "bot@footyoracle.com"
           git add public/ml_outputs/*.json
-          git commit -m "Update ML predictions (REAL DATA) - $(date +'%Y-%m-%d %H:%M:%S')" || echo "No changes to commit"
-          git push
+          
+          # Check if there are changes
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "🤖 Update ML predictions (REAL DATA) - $(date +'%Y-%m-%d %H:%M:%S')"
+            git push
+            echo "✅ Successfully pushed to frontend repo"
+          fi
       
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ml-outputs-real
+          name: ml-outputs-real-${{ github.run_number }}
           path: shared/ml_outputs/*.json
+      
+      - name: Create summary
+        if: always()
+        run: |
+          echo "## 🎯 Daily Predictions Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Run Date:** $(date +'%Y-%m-%d %H:%M:%S')" >> $GITHUB_STEP_SUMMARY
+          echo "**Timezone:** Sofia (UTC+2)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          if [ -f "shared/ml_outputs/predictions.json" ]; then
+            PRED_COUNT=$(cat shared/ml_outputs/predictions.json | grep -o '"fixture_id"' | wc -l)
+            echo "### 📊 Generated Outputs" >> $GITHUB_STEP_SUMMARY
+            echo "- **Predictions:** $PRED_COUNT fixtures" >> $GITHUB_STEP_SUMMARY
+            
+            if [ -f "shared/ml_outputs/golden_bets.json" ]; then
+              GOLDEN_COUNT=$(cat shared/ml_outputs/golden_bets.json | grep -o '"match_id"' | wc -l)
+              echo "- **Golden Bets:** $GOLDEN_COUNT bets" >> $GITHUB_STEP_SUMMARY
+            fi
+            
+            if [ -f "shared/ml_outputs/value_bets.json" ]; then
+              VALUE_COUNT=$(cat shared/ml_outputs/value_bets.json | grep -o '"match_id"' | wc -l)
+              echo "- **Value Bets:** $VALUE_COUNT bets" >> $GITHUB_STEP_SUMMARY
+            fi
+            
+            if [ -f "shared/ml_outputs/betbuilder.json" ]; then
+              echo "- **Betbuilder:** ✅ Generated" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "- **Betbuilder:** ⚠️ No qualifying fixtures" >> $GITHUB_STEP_SUMMARY
+            fi
+          else
+            echo "❌ Predictions file not generated" >> $GITHUB_STEP_SUMMARY
+          fi
