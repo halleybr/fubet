@@ -21,34 +21,29 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install pandas numpy scikit-learn xgboost joblib
 
       - name: Run daily prediction script
         run: |
           python footy_oracle_v2/scripts/run_daily_predictions.py
 
-      - name: Checkout frontend repo
-        uses: actions/checkout@v3
+      - name: Verify JSON outputs
+        run: |
+          echo "=== Generated Files ==="
+          ls -lh shared/ml_outputs/
+          echo ""
+          echo "=== predictions.json preview ==="
+          head -n 20 shared/ml_outputs/predictions.json
+          echo ""
+          echo "=== golden_bets.json preview ==="
+          head -n 20 shared/ml_outputs/golden_bets.json
+          echo ""
+          echo "=== value_bets.json preview ==="
+          head -n 20 shared/ml_outputs/value_bets.json
+
+      - name: Upload ML outputs as artifacts
+        uses: actions/upload-artifact@v3
         with:
-          repository: dannythehat/footy-oracle-v2
-          token: ${{ secrets.PAT_TOKEN }}
-          path: frontend
-
-      - name: Create ml_outputs directory in frontend
-        run: |
-          mkdir -p frontend/public/ml_outputs
-
-      - name: Copy ML outputs to frontend
-        run: |
-          cp shared/ml_outputs/*.json frontend/public/ml_outputs/
-
-      - name: Commit frontend updates
-        run: |
-          cd frontend
-          git config user.name "GitHub Actions"
-          git config user.email "actions@github.com"
-          git add public/ml_outputs/*.json
-          git diff --quiet && git diff --staged --quiet || git commit -m "🤖 Auto-update ML outputs - $(date +'%Y-%m-%d %H:%M:%S')"
-          git push
-        env:
-          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+          name: ml-outputs
+          path: shared/ml_outputs/*.json
+          retention-days: 7
