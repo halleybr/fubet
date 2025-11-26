@@ -1,14 +1,13 @@
-name: Train AI Models
+name: Train ML Models (REAL DATA)
 
 on:
   workflow_dispatch:  # Manual trigger
   push:
     paths:
-      - 'test-data/historical_*.json'
-      - 'smart-bets-ai/train.py'
-      - 'smart-bets-ai/features.py'
+      - 'footy_oracle_v2/scripts/train_models_cloud.py'
+      - 'footy_oracle_v2/scripts/run_real_predictions.py'
   schedule:
-    - cron: '0 2 * * 0'  # Weekly on Sunday at 2 AM UTC
+    - cron: '0 3 * * 0'  # Weekly on Sunday at 5am Sofia time (3am UTC)
 
 jobs:
   train-models:
@@ -29,27 +28,33 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install -r requirements.txt
+        pip install pandas numpy scikit-learn xgboost joblib requests
     
     - name: Create models directory
       run: |
-        mkdir -p smart-bets-ai/models
+        mkdir -p footy_oracle_v2/models
+        mkdir -p shared/ml_outputs
     
-    - name: Train models
-      run: |
-        python smart-bets-ai/train.py
+    - name: Train models with REAL API-Football data
       env:
-        PYTHONPATH: ${{ github.workspace }}
+        API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+      run: |
+        echo "Starting ML training with real historical data..."
+        python footy_oracle_v2/scripts/train_models_cloud.py
     
     - name: Verify models created
       run: |
         echo "Checking for trained models..."
-        ls -lh smart-bets-ai/models/
+        ls -lh footy_oracle_v2/models/
         
         # Verify all required models exist
-        for model in goals_model.pkl cards_model.pkl corners_model.pkl btts_model.pkl feature_engineer.pkl metadata.json; do
-          if [ -f "smart-bets-ai/models/$model" ]; then
+        for model in over25.pkl btts.pkl corners_over95.pkl cards_over35.pkl metadata.json; do
+          if [ -f "footy_oracle_v2/models/$model" ]; then
             echo "✅ $model created successfully"
+            
+            # Show model size
+            size=$(stat -f%z "footy_oracle_v2/models/$model" 2>/dev/null || stat -c%s "footy_oracle_v2/models/$model" 2>/dev/null)
+            echo "   Size: $size bytes"
           else
             echo "❌ $model missing!"
             exit 1
@@ -58,24 +63,46 @@ jobs:
     
     - name: Display training metrics
       run: |
-        if [ -f "smart-bets-ai/models/metadata.json" ]; then
-          echo "Training Metrics:"
-          cat smart-bets-ai/models/metadata.json | python -m json.tool
+        if [ -f "footy_oracle_v2/models/metadata.json" ]; then
+          echo "📊 Training Metrics:"
+          cat footy_oracle_v2/models/metadata.json | python -m json.tool
         fi
+    
+    - name: Test models with sample prediction
+      run: |
+        echo "Testing trained models..."
+        python -c "
+import joblib
+from pathlib import Path
+import numpy as np
+
+models_dir = Path('footy_oracle_v2/models')
+test_features = np.array([[5, 4, 6, 5, 2, 1, 0, 0, 55, 45]])  # Sample feature vector
+
+for model_name in ['over25', 'btts', 'corners_over95', 'cards_over35']:
+    model_path = models_dir / f'{model_name}.pkl'
+    if model_path.exists():
+        model = joblib.load(model_path)
+        pred = model.predict_proba(test_features)[0]
+        print(f'✅ {model_name}: {pred[1]:.2%} probability')
+    else:
+        print(f'❌ {model_name}: model not found')
+"
     
     - name: Commit trained models
       run: |
         git config --local user.email "github-actions[bot]@users.noreply.github.com"
         git config --local user.name "github-actions[bot]"
         
-        git add smart-bets-ai/models/
+        git add footy_oracle_v2/models/
         
         # Only commit if there are changes
         if git diff --staged --quiet; then
           echo "No changes to commit"
         else
-          git commit -m "🤖 Auto-train models - $(date +'%Y-%m-%d %H:%M:%S UTC')"
+          git commit -m "🤖 Auto-train models with REAL data - $(date +'%Y-%m-%d %H:%M:%S UTC')"
           git push
+          echo "✅ Models committed and pushed"
         fi
     
     - name: Create training summary
@@ -84,17 +111,26 @@ jobs:
         echo "## 🎯 Model Training Summary" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
         echo "**Training Date:** $(date +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
+        echo "**Data Source:** API-Football Historical Matches" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
         
-        if [ -f "smart-bets-ai/models/metadata.json" ]; then
+        if [ -f "footy_oracle_v2/models/metadata.json" ]; then
           echo "### 📊 Performance Metrics" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "\`\`\`json" >> $GITHUB_STEP_SUMMARY
-          cat smart-bets-ai/models/metadata.json >> $GITHUB_STEP_SUMMARY
+          cat footy_oracle_v2/models/metadata.json >> $GITHUB_STEP_SUMMARY
           echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
         fi
         
         echo "" >> $GITHUB_STEP_SUMMARY
         echo "### 📦 Generated Models" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
-        ls -lh smart-bets-ai/models/ >> $GITHUB_STEP_SUMMARY
+        echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+        ls -lh footy_oracle_v2/models/ >> $GITHUB_STEP_SUMMARY
+        echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+        
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### ✅ Next Steps" >> $GITHUB_STEP_SUMMARY
+        echo "- Models are now ready for predictions" >> $GITHUB_STEP_SUMMARY
+        echo "- Daily predictions will use these models at 8am Sofia time" >> $GITHUB_STEP_SUMMARY
+        echo "- Models will auto-retrain weekly on Sundays" >> $GITHUB_STEP_SUMMARY
