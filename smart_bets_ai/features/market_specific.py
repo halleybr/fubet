@@ -109,7 +109,7 @@ class MarketSpecificFeatures:
         features['home_possession_avg'] = match_data.get('home_possession_pct', 50.0)
         features['away_possession_avg'] = match_data.get('away_possession_pct', 50.0)
         
-        # Attacking style score (possession × corners)
+        # Attacking style score (possession  corners)
         features['home_attacking_style_score'] = (
             features['home_possession_avg'] / 100 * match_data.get('home_corners_avg', 5.0)
         )
@@ -284,3 +284,4 @@ class MarketSpecificFeatures:
         ]
         
         return goals_features + corners_features + cards_features + btts_features
+

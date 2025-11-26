@@ -1,13 +1,13 @@
-﻿import pandas as pd
+import pandas as pd
 import json
 import joblib
 from xgboost import XGBClassifier
 from lightgbm import LGBMClassifier
 from sklearn.metrics import roc_auc_score
 
-DATA_PATH = r'C:\Users\Danny\football-betting-ai-system\betopia_v2\derived\training_v26_clean\global_training_dataset_v26.csv'
-FEATURES_PATH = r'C:\Users\Danny\football-betting-ai-system\betopia_v2\models\features_used_v26_strict.json'
-MODELS_DIR = r'C:\Users\Danny\football-betting-ai-system\betopia_v2\models'
+DATA_PATH = r'C:\Users\Danny\football-betting-ai-system\footy_oracle_v2\derived\training_v26_clean\global_training_dataset_v26.csv'
+FEATURES_PATH = r'C:\Users\Danny\football-betting-ai-system\footy_oracle_v2\models\features_used_v26_strict.json'
+MODELS_DIR = r'C:\Users\Danny\football-betting-ai-system\footy_oracle_v2\models'
 
 with open(FEATURES_PATH, 'r') as f:
     FEATURES = json.load(f)

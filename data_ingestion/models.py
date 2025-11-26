@@ -4,9 +4,18 @@ SQLAlchemy ORM models matching the PostgreSQL schema
 """
 
 from datetime import datetime
+from decimal import Decimal  # Python Decimal for in-code values if needed
+
 from sqlalchemy import (
-    Column, Integer, String, DateTime, Decimal, Boolean, 
-    ForeignKey, Text, Index
+    Column,
+    Integer,
+    String,
+    DateTime,
+    Boolean,
+    ForeignKey,
+    Text,
+    Index,
+    Numeric,  # SQLAlchemy numeric/decimal DB type
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.declarative import declarative_base
@@ -63,16 +72,16 @@ class TeamStatistic(Base):
     away_goals_conceded = Column(Integer, default=0)
     
     # Averages
-    goals_avg = Column(Decimal(3, 2))
-    goals_conceded_avg = Column(Decimal(3, 2))
-    home_goals_avg = Column(Decimal(3, 2))
-    away_goals_avg = Column(Decimal(3, 2))
-    corners_avg = Column(Decimal(4, 2))
-    cards_avg = Column(Decimal(3, 2))
+    goals_avg = Column(Numeric(3, 2))
+    goals_conceded_avg = Column(Numeric(3, 2))
+    home_goals_avg = Column(Numeric(3, 2))
+    away_goals_avg = Column(Numeric(3, 2))
+    corners_avg = Column(Numeric(4, 2))
+    cards_avg = Column(Numeric(3, 2))
     
     # Rates
-    btts_rate = Column(Decimal(3, 2))
-    clean_sheet_rate = Column(Decimal(3, 2))
+    btts_rate = Column(Numeric(3, 2))
+    clean_sheet_rate = Column(Numeric(3, 2))
     
     # Form
     current_form = Column(String(5))
@@ -99,16 +108,16 @@ class Match(Base):
     status = Column(String(20), default='scheduled')
     
     # Team stats snapshot at match time
-    home_goals_avg = Column(Decimal(3, 2))
-    away_goals_avg = Column(Decimal(3, 2))
-    home_goals_conceded_avg = Column(Decimal(3, 2))
-    away_goals_conceded_avg = Column(Decimal(3, 2))
-    home_corners_avg = Column(Decimal(4, 2))
-    away_corners_avg = Column(Decimal(4, 2))
-    home_cards_avg = Column(Decimal(3, 2))
-    away_cards_avg = Column(Decimal(3, 2))
-    home_btts_rate = Column(Decimal(3, 2))
-    away_btts_rate = Column(Decimal(3, 2))
+    home_goals_avg = Column(Numeric(3, 2))
+    away_goals_avg = Column(Numeric(3, 2))
+    home_goals_conceded_avg = Column(Numeric(3, 2))
+    away_goals_conceded_avg = Column(Numeric(3, 2))
+    home_corners_avg = Column(Numeric(4, 2))
+    away_corners_avg = Column(Numeric(4, 2))
+    home_cards_avg = Column(Numeric(3, 2))
+    away_cards_avg = Column(Numeric(3, 2))
+    home_btts_rate = Column(Numeric(3, 2))
+    away_btts_rate = Column(Numeric(3, 2))
     home_form = Column(String(5))
     away_form = Column(String(5))
     
@@ -181,44 +190,44 @@ class MatchOdds(Base):
     odds_timestamp = Column(DateTime, default=datetime.utcnow)
     
     # Match Result (1X2)
-    home_win_odds = Column(Decimal(5, 2))
-    draw_odds = Column(Decimal(5, 2))
-    away_win_odds = Column(Decimal(5, 2))
+    home_win_odds = Column(Numeric(5, 2))
+    draw_odds = Column(Numeric(5, 2))
+    away_win_odds = Column(Numeric(5, 2))
     
     # Total Goals Over/Under
-    over_0_5_odds = Column(Decimal(5, 2))
-    under_0_5_odds = Column(Decimal(5, 2))
-    over_1_5_odds = Column(Decimal(5, 2))
-    under_1_5_odds = Column(Decimal(5, 2))
-    over_2_5_odds = Column(Decimal(5, 2))
-    under_2_5_odds = Column(Decimal(5, 2))
-    over_3_5_odds = Column(Decimal(5, 2))
-    under_3_5_odds = Column(Decimal(5, 2))
-    over_4_5_odds = Column(Decimal(5, 2))
-    under_4_5_odds = Column(Decimal(5, 2))
+    over_0_5_odds = Column(Numeric(5, 2))
+    under_0_5_odds = Column(Numeric(5, 2))
+    over_1_5_odds = Column(Numeric(5, 2))
+    under_1_5_odds = Column(Numeric(5, 2))
+    over_2_5_odds = Column(Numeric(5, 2))
+    under_2_5_odds = Column(Numeric(5, 2))
+    over_3_5_odds = Column(Numeric(5, 2))
+    under_3_5_odds = Column(Numeric(5, 2))
+    over_4_5_odds = Column(Numeric(5, 2))
+    under_4_5_odds = Column(Numeric(5, 2))
     
     # Both Teams To Score
-    btts_yes_odds = Column(Decimal(5, 2))
-    btts_no_odds = Column(Decimal(5, 2))
+    btts_yes_odds = Column(Numeric(5, 2))
+    btts_no_odds = Column(Numeric(5, 2))
     
     # Double Chance
-    home_or_draw_odds = Column(Decimal(5, 2))
-    away_or_draw_odds = Column(Decimal(5, 2))
-    home_or_away_odds = Column(Decimal(5, 2))
+    home_or_draw_odds = Column(Numeric(5, 2))
+    away_or_draw_odds = Column(Numeric(5, 2))
+    home_or_away_odds = Column(Numeric(5, 2))
     
     # Corners
-    corners_over_8_5_odds = Column(Decimal(5, 2))
-    corners_under_8_5_odds = Column(Decimal(5, 2))
-    corners_over_9_5_odds = Column(Decimal(5, 2))
-    corners_under_9_5_odds = Column(Decimal(5, 2))
-    corners_over_10_5_odds = Column(Decimal(5, 2))
-    corners_under_10_5_odds = Column(Decimal(5, 2))
+    corners_over_8_5_odds = Column(Numeric(5, 2))
+    corners_under_8_5_odds = Column(Numeric(5, 2))
+    corners_over_9_5_odds = Column(Numeric(5, 2))
+    corners_under_9_5_odds = Column(Numeric(5, 2))
+    corners_over_10_5_odds = Column(Numeric(5, 2))
+    corners_under_10_5_odds = Column(Numeric(5, 2))
     
     # Cards
-    cards_over_3_5_odds = Column(Decimal(5, 2))
-    cards_under_3_5_odds = Column(Decimal(5, 2))
-    cards_over_4_5_odds = Column(Decimal(5, 2))
-    cards_under_4_5_odds = Column(Decimal(5, 2))
+    cards_over_3_5_odds = Column(Numeric(5, 2))
+    cards_under_3_5_odds = Column(Numeric(5, 2))
+    cards_over_4_5_odds = Column(Numeric(5, 2))
+    cards_under_4_5_odds = Column(Numeric(5, 2))
     
     # Metadata
     bookmaker = Column(String(50), default='test_bookmaker')
@@ -248,21 +257,21 @@ class Prediction(Base):
     is_golden_bet = Column(Boolean, default=False)
     golden_bet_market = Column(String(50))
     golden_bet_selection = Column(String(50))
-    golden_bet_probability = Column(Decimal(4, 3))
+    golden_bet_probability = Column(Numeric(4, 3))
     golden_bet_confidence = Column(String(20))
     
     # Value Bets
     is_value_bet = Column(Boolean, default=False)
     value_bet_market = Column(String(50))
     value_bet_selection = Column(String(50))
-    value_bet_ai_probability = Column(Decimal(4, 3))
-    value_bet_implied_probability = Column(Decimal(4, 3))
-    value_bet_value = Column(Decimal(4, 3))
+    value_bet_ai_probability = Column(Numeric(4, 3))
+    value_bet_implied_probability = Column(Numeric(4, 3))
+    value_bet_value = Column(Numeric(4, 3))
     
     # Smart Bet
     smart_bet_market = Column(String(50))
     smart_bet_selection = Column(String(50))
-    smart_bet_probability = Column(Decimal(4, 3))
+    smart_bet_probability = Column(Numeric(4, 3))
     
     # All probabilities (JSON)
     all_probabilities = Column(JSONB)
@@ -279,3 +288,4 @@ class Prediction(Base):
     __table_args__ = (
         Index('idx_predictions_match_id', 'match_id'),
     )
+

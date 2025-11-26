@@ -32,7 +32,7 @@ def main():
     print("Folder Rename Operations Needed:")
     print("=" * 50)
     for old, new in RENAMES.items():
-        print(f"  {old} → {new}")
+        print(f"  {old}  {new}")
     print("\nRun these git commands:")
     for old, new in RENAMES.items():
         print(f"  git mv {old} {new}")
@@ -42,3 +42,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

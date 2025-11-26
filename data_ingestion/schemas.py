@@ -179,3 +179,4 @@ class IngestResponse(BaseModel):
     matches_created: int
     matches_updated: int
     errors: list[str] = []
+

@@ -32,7 +32,7 @@ def check_retraining_needed() -> bool:
     # Check if enough new data is available
     # This is a simplified check - in production, query database for new matches
     
-    print("🔍 Checking if retraining is needed...")
+    print(" Checking if retraining is needed...")
     
     # For now, always return True (manual trigger)
     # In production, implement logic to check:
@@ -60,11 +60,11 @@ def validate_model_performance(market: str, metrics: Dict) -> bool:
     brier_score = metrics.get('brier_score', float('inf'))
     
     if log_loss > thresholds['log_loss']:
-        print(f"⚠️  {market}: Log loss {log_loss:.4f} exceeds threshold {thresholds['log_loss']}")
+        print(f"  {market}: Log loss {log_loss:.4f} exceeds threshold {thresholds['log_loss']}")
         return False
     
     if brier_score > thresholds['brier_score']:
-        print(f"⚠️  {market}: Brier score {brier_score:.4f} exceeds threshold {thresholds['brier_score']}")
+        print(f"  {market}: Brier score {brier_score:.4f} exceeds threshold {thresholds['brier_score']}")
         return False
     
     return True
@@ -91,7 +91,7 @@ def promote_model(market: str, new_version: str):
     with open(active_path, 'w') as f:
         json.dump(active_config, f, indent=2)
     
-    print(f"✅ Promoted {market} model to version {new_version}")
+    print(f" Promoted {market} model to version {new_version}")
 
 
 def retrain_all_models(force: bool = False):
@@ -108,15 +108,15 @@ def retrain_all_models(force: bool = False):
     
     # Check if retraining is needed
     if not force and not check_retraining_needed():
-        print("✅ Retraining not needed at this time")
+        print(" Retraining not needed at this time")
         return
     
     # Step 1: Build fresh training datasets
-    print("\n📊 Step 1: Building training datasets...")
+    print("\n Step 1: Building training datasets...")
     try:
         build_all_training_datasets()
     except Exception as e:
-        print(f"❌ Error building datasets: {e}")
+        print(f" Error building datasets: {e}")
         return
     
     # Step 2: Train models for each market
@@ -131,7 +131,7 @@ def retrain_all_models(force: bool = False):
     results = {}
     
     for market in markets:
-        print(f"\n📊 Step 2.{markets.index(market)+1}: Training {market} model...")
+        print(f"\n Step 2.{markets.index(market)+1}: Training {market} model...")
         
         try:
             result = training_functions[market]()
@@ -168,10 +168,10 @@ def retrain_all_models(force: bool = False):
                 # Promote model
                 promote_model(market, new_version)
             else:
-                print(f"⚠️  {market} model did not meet performance thresholds - not promoted")
+                print(f"  {market} model did not meet performance thresholds - not promoted")
         
         except Exception as e:
-            print(f"❌ Error training {market} model: {e}")
+            print(f" Error training {market} model: {e}")
             import traceback
             traceback.print_exc()
             continue
@@ -190,7 +190,7 @@ def retrain_all_models(force: bool = False):
             print(f"  Accuracy:    {test_metrics.get('accuracy', 'N/A')}")
     
     print("\n" + "=" * 60)
-    print(f"✅ RETRAINING COMPLETE")
+    print(f" RETRAINING COMPLETE")
     print(f"Finished at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("=" * 60)
 
@@ -205,3 +205,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     
     retrain_all_models(force=args.force)
+

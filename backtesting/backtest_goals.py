@@ -46,7 +46,7 @@ def walk_forward_backtest_goals(
     
     # Create walk-forward splits
     splits = walk_forward_split(df, initial_train_months, step_months)
-    print(f"📊 Created {len(splits)} walk-forward periods")
+    print(f" Created {len(splits)} walk-forward periods")
     
     # Track results
     all_predictions = []
@@ -55,7 +55,7 @@ def walk_forward_backtest_goals(
     period_results = []
     
     for i, (train_df, test_df) in enumerate(splits):
-        print(f"\n🔄 Period {i+1}/{len(splits)}")
+        print(f"\n Period {i+1}/{len(splits)}")
         print(f"   Train: {len(train_df):,} matches")
         print(f"   Test:  {len(test_df):,} matches")
         
@@ -132,7 +132,7 @@ def walk_forward_backtest_goals(
     results_df = pd.DataFrame(period_results)
     output_path = BACKTESTING_RESULTS_DIR / 'goals_backtest_summary.csv'
     results_df.to_csv(output_path, index=False)
-    print(f"\n💾 Saved results to {output_path}")
+    print(f"\n Saved results to {output_path}")
     
     return results
 
@@ -152,3 +152,4 @@ def backtest_goals(data_path: str = None):
 if __name__ == "__main__":
     from typing import Dict
     backtest_goals()
+

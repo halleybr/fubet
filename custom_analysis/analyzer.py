@@ -31,9 +31,9 @@ class CustomBetAnalyzer:
         """Initialize analyzer with Smart Bets predictor"""
         try:
             self.smart_predictor = SmartBetsPredictor()
-            logger.info("✅ Custom Bet Analyzer initialized")
+            logger.info(" Custom Bet Analyzer initialized")
         except Exception as e:
-            logger.error(f"❌ Failed to initialize Smart Bets predictor: {e}")
+            logger.error(f" Failed to initialize Smart Bets predictor: {e}")
             raise
     
     def analyze_custom_bet(
@@ -321,3 +321,4 @@ class CustomBetAnalyzer:
             return f"BTTS {'Yes' if selection_id == 'yes' else 'No'}"
         
         return selection_id.replace('_', ' ').title()
+

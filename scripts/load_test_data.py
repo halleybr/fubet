@@ -25,7 +25,7 @@ def load_json_file(filepath: str) -> dict:
 
 def load_historical_matches():
     """Load historical matches from test data"""
-    print("\n📊 Loading historical matches...")
+    print("\n Loading historical matches...")
     
     # Try different file names
     test_files = [
@@ -36,7 +36,7 @@ def load_historical_matches():
     
     for filepath in test_files:
         if os.path.exists(filepath):
-            print(f"✅ Found: {filepath}")
+            print(f" Found: {filepath}")
             data = load_json_file(filepath)
             matches = data.get('matches', [])
             
@@ -46,24 +46,24 @@ def load_historical_matches():
                     request = BatchIngestRequest(matches=matches)
                     response = service.ingest_batch(request)
                     
-                    print(f"✅ Processed {response.matches_processed} matches")
+                    print(f" Processed {response.matches_processed} matches")
                     print(f"   Created: {response.matches_created}")
                     print(f"   Updated: {response.matches_updated}")
                     
                     if response.errors:
-                        print(f"⚠️  Errors: {len(response.errors)}")
+                        print(f"  Errors: {len(response.errors)}")
                         for error in response.errors[:5]:  # Show first 5 errors
                             print(f"   - {error}")
                 
                 return True
     
-    print("❌ No historical match files found")
+    print(" No historical match files found")
     return False
 
 
 def load_upcoming_fixtures():
     """Load upcoming fixtures from test data"""
-    print("\n📅 Loading upcoming fixtures...")
+    print("\n Loading upcoming fixtures...")
     
     test_files = [
         'test-data/upcoming_fixtures_200_generated.json',
@@ -72,7 +72,7 @@ def load_upcoming_fixtures():
     
     for filepath in test_files:
         if os.path.exists(filepath):
-            print(f"✅ Found: {filepath}")
+            print(f" Found: {filepath}")
             data = load_json_file(filepath)
             fixtures = data.get('fixtures', [])
             
@@ -82,34 +82,34 @@ def load_upcoming_fixtures():
                     request = BatchIngestRequest(matches=fixtures)
                     response = service.ingest_batch(request)
                     
-                    print(f"✅ Processed {response.matches_processed} fixtures")
+                    print(f" Processed {response.matches_processed} fixtures")
                     print(f"   Created: {response.matches_created}")
                     print(f"   Updated: {response.matches_updated}")
                     
                     if response.errors:
-                        print(f"⚠️  Errors: {len(response.errors)}")
+                        print(f"  Errors: {len(response.errors)}")
                         for error in response.errors[:5]:
                             print(f"   - {error}")
                 
                 return True
     
-    print("❌ No upcoming fixture files found")
+    print(" No upcoming fixture files found")
     return False
 
 
 def main():
     """Main execution"""
     print("=" * 60)
-    print("🚀 Football Betting AI - Test Data Loader")
+    print(" Football Betting AI - Test Data Loader")
     print("=" * 60)
     
     # Initialize database
-    print("\n🔧 Initializing database...")
+    print("\n Initializing database...")
     try:
         init_db()
-        print("✅ Database initialized")
+        print(" Database initialized")
     except Exception as e:
-        print(f"❌ Database initialization failed: {e}")
+        print(f" Database initialization failed: {e}")
         return
     
     # Load data
@@ -118,12 +118,12 @@ def main():
     
     # Summary
     print("\n" + "=" * 60)
-    print("📊 SUMMARY")
+    print(" SUMMARY")
     print("=" * 60)
-    print(f"Historical matches: {'✅ Loaded' if historical_loaded else '❌ Not loaded'}")
-    print(f"Upcoming fixtures: {'✅ Loaded' if fixtures_loaded else '❌ Not loaded'}")
-    print("\n✅ Data loading complete!")
-    print("\n💡 Next steps:")
+    print(f"Historical matches: {' Loaded' if historical_loaded else ' Not loaded'}")
+    print(f"Upcoming fixtures: {' Loaded' if fixtures_loaded else ' Not loaded'}")
+    print("\n Data loading complete!")
+    print("\n Next steps:")
     print("   1. Start the API: uvicorn user-api.main:app --reload")
     print("   2. Visit: http://localhost:8000/docs")
     print("   3. Test endpoints: GET /api/v1/matches")
@@ -131,3 +131,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

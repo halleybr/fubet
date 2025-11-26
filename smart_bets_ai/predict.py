@@ -80,10 +80,10 @@ class SmartBetsPredictor:
                 with open(metadata_path, 'r') as f:
                     self.metadata = json.load(f)
             
-            print(f"✅ Loaded {len(self.models)} models")
+            print(f" Loaded {len(self.models)} models")
             
         except Exception as e:
-            print(f"⚠️  Warning: Could not load models: {e}")
+            print(f"  Warning: Could not load models: {e}")
             print("Models need to be trained first. Run train.py")
     
     def predict_match(self, match_data: Dict) -> Dict:
@@ -191,7 +191,7 @@ class SmartBetsPredictor:
                     'smart_bet': smart_bet
                 })
             except Exception as e:
-                print(f"❌ Error predicting match {match.get('match_id')}: {e}")
+                print(f" Error predicting match {match.get('match_id')}: {e}")
                 continue
         
         return results
@@ -287,7 +287,7 @@ def main():
     
     try:
         smart_bet = predictor.get_smart_bet(test_match)
-        print(f"\n✅ Smart Bet for {test_match['home_team']} vs {test_match['away_team']}:")
+        print(f"\n Smart Bet for {test_match['home_team']} vs {test_match['away_team']}:")
         print(f"   Market: {smart_bet['selection_name']}")
         print(f"   Probability: {smart_bet['percentage']}")
         print(f"   Explanation: {smart_bet['explanation']}")
@@ -296,9 +296,10 @@ def main():
             print(f"   - {alt['market_name']}: {alt['probability']:.1%}")
     
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f" Error: {e}")
         print("Please train models first by running: python smart-bets-ai/train.py")
 
 
 if __name__ == "__main__":
     main()
+

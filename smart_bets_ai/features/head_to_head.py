@@ -219,3 +219,4 @@ class HeadToHeadAnalyzer:
             'h2h_home_venue_goals_avg', 'h2h_home_venue_advantage',
             'h2h_avg_goal_difference', 'h2h_goal_diff_variance', 'h2h_dominance_score'
         ]
+

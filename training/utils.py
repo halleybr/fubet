@@ -277,8 +277,8 @@ def save_model_with_metadata(
     with open(metadata_path, 'w') as f:
         json.dump(metadata, f, indent=2)
     
-    print(f"💾 Saved {model_type} model for {market} to {model_path}")
-    print(f"💾 Saved metadata to {metadata_path}")
+    print(f" Saved {model_type} model for {market} to {model_path}")
+    print(f" Saved metadata to {metadata_path}")
     
     return str(model_path)
 
@@ -414,3 +414,4 @@ def print_training_summary(
     for metric_name, value in metrics.items():
         print(f"  {metric_name:15s}: {value:.4f}")
     print("=" * 60)
+

@@ -248,3 +248,4 @@ class CoreStatisticsEngine:
             'home_second_half_goals_avg', 'away_second_half_goals_avg',
             'home_late_goals_rate', 'away_late_goals_rate'
         ]
+

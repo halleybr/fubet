@@ -258,3 +258,4 @@ class DataIngestionService:
         match = self.db.query(Match).filter(Match.match_id == match_id).first()
         if match:
             match.status = 'completed'
+

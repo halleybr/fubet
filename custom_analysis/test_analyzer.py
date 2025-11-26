@@ -22,9 +22,9 @@ def test_custom_analysis():
     print("\n1. Initializing Custom Bet Analyzer...")
     try:
         analyzer = CustomBetAnalyzer()
-        print("✅ Analyzer initialized successfully")
+        print(" Analyzer initialized successfully")
     except Exception as e:
-        print(f"❌ Failed to initialize: {e}")
+        print(f" Failed to initialize: {e}")
         return
     
     # Test match data
@@ -94,22 +94,22 @@ def test_custom_analysis():
             )
             
             # Display results
-            print(f"\n📊 Analysis Results:")
+            print(f"\n Analysis Results:")
             print(f"   Market: {result['user_selection']['market_name']}")
             print(f"   Selection: {result['user_selection']['selection_name']}")
             print(f"   Probability: {result['analysis']['percentage']}")
             print(f"   Confidence: {result['analysis']['confidence_level'].upper()}")
             print(f"   Verdict: {result['analysis']['verdict']}")
             
-            print(f"\n💡 Explanation:")
+            print(f"\n Explanation:")
             print(f"   {result['analysis']['explanation']}")
             
-            print(f"\n🔍 Comparison:")
+            print(f"\n Comparison:")
             print(f"   {result['analysis']['comparison']}")
             
             if 'smart_bet_alternative' in result:
                 alt = result['smart_bet_alternative']
-                print(f"\n✨ Smart Bet Alternative:")
+                print(f"\n Smart Bet Alternative:")
                 print(f"   {alt['selection_name']} ({alt['percentage']})")
             
             results.append({
@@ -119,10 +119,10 @@ def test_custom_analysis():
                 'success': True
             })
             
-            print(f"\n✅ Test passed")
+            print(f"\n Test passed")
             
         except Exception as e:
-            print(f"\n❌ Test failed: {e}")
+            print(f"\n Test failed: {e}")
             results.append({
                 'test': test_case['name'],
                 'success': False,
@@ -140,16 +140,16 @@ def test_custom_analysis():
     print(f"\nTests Passed: {passed}/{total}")
     
     if passed == total:
-        print("\n🎉 All tests passed successfully!")
+        print("\n All tests passed successfully!")
     else:
-        print(f"\n⚠️  {total - passed} test(s) failed")
+        print(f"\n  {total - passed} test(s) failed")
     
     print("\n" + "=" * 60)
     
     # Display probability rankings
     successful_results = [r for r in results if r['success']]
     if successful_results:
-        print("\n📈 Probability Rankings:")
+        print("\n Probability Rankings:")
         sorted_results = sorted(
             successful_results,
             key=lambda x: x['probability'],
@@ -194,9 +194,9 @@ def test_invalid_inputs():
             market_id="invalid_market",
             selection_id="over_2.5"
         )
-        print("❌ Should have raised ValueError")
+        print(" Should have raised ValueError")
     except ValueError as e:
-        print(f"✅ Correctly raised ValueError: {e}")
+        print(f" Correctly raised ValueError: {e}")
     
     # Test invalid selection
     print("\n2. Testing invalid selection...")
@@ -206,9 +206,9 @@ def test_invalid_inputs():
             market_id="total_goals",
             selection_id="invalid_selection"
         )
-        print("❌ Should have raised ValueError")
+        print(" Should have raised ValueError")
     except ValueError as e:
-        print(f"✅ Correctly raised ValueError: {e}")
+        print(f" Correctly raised ValueError: {e}")
     
     print("\n" + "=" * 60)
 
@@ -218,4 +218,5 @@ if __name__ == "__main__":
     test_custom_analysis()
     test_invalid_inputs()
     
-    print("\n✅ All tests completed!")
+    print("\n All tests completed!")
+

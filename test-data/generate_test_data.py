@@ -255,7 +255,8 @@ with open('team_statistics_400_generated.json', 'w') as f:
         "statistics": team_stats
     }, f, indent=2)
 
-print("\n✅ Complete! Generated:")
+print("\n Complete! Generated:")
 print("  - historical_matches_300_generated.json")
 print("  - upcoming_fixtures_200_generated.json")
 print("  - team_statistics_400_generated.json")
+

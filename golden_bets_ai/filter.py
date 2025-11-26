@@ -108,11 +108,12 @@ class GoldenBetsFilter:
         market = golden_bet.get('market_name', 'Unknown')
         
         reasoning = (
-            f"🏆 Golden Bet Selection Criteria Met:\n"
-            f"• AI Confidence: {prob:.1%} (≥85% threshold)\n"
-            f"• Model Agreement: {agreement:.1%} (≥90% threshold)\n"
-            f"• Market: {market}\n"
-            f"• This represents one of the top 1-3 safest bets identified today"
+            f" Golden Bet Selection Criteria Met:\n"
+            f" AI Confidence: {prob:.1%} (85% threshold)\n"
+            f" Model Agreement: {agreement:.1%} (90% threshold)\n"
+            f" Market: {market}\n"
+            f" This represents one of the top 1-3 safest bets identified today"
         )
         
         return reasoning
+

@@ -55,9 +55,9 @@ class IntegratedPredictor:
         for market in markets:
             try:
                 self._load_market_models(market)
-                print(f"✅ Loaded {market} models")
+                print(f" Loaded {market} models")
             except Exception as e:
-                print(f"⚠️  Warning: Could not load {market} models: {e}")
+                print(f"  Warning: Could not load {market} models: {e}")
     
     def _load_market_models(self, market: str):
         """Load models for a specific market"""
@@ -115,7 +115,7 @@ class IntegratedPredictor:
                 proba = model.predict_proba(X)[0, 1]
                 predictions[model_type] = proba
             except Exception as e:
-                print(f"⚠️  Warning: Error predicting with {model_type}: {e}")
+                print(f"  Warning: Error predicting with {model_type}: {e}")
                 continue
         
         if not predictions:
@@ -157,7 +157,7 @@ class IntegratedPredictor:
                 prob = self.predict_for_match(market, match_data)
                 results[market] = prob
             except Exception as e:
-                print(f"⚠️  Warning: Could not predict {market}: {e}")
+                print(f"  Warning: Could not predict {market}: {e}")
                 results[market] = 0.5  # Default probability
         
         return results
@@ -284,11 +284,12 @@ if __name__ == "__main__":
     
     try:
         smart_bet = predictor.get_smart_bet(test_match)
-        print(f"\n✅ Smart Bet: {smart_bet['selection']}")
+        print(f"\n Smart Bet: {smart_bet['selection']}")
         print(f"   Probability: {smart_bet['percentage']}")
         print(f"\n   All Probabilities:")
         for market, prob in smart_bet['all_probabilities'].items():
             print(f"   - {market}: {prob:.1%}")
     except Exception as e:
-        print(f"❌ Error: {e}")
+        print(f" Error: {e}")
         print("Please train models first")
+

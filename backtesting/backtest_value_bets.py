@@ -49,11 +49,11 @@ def backtest_value_bets(
     # Filter value bets
     value_bets = df[df['value_pct'] >= min_value_pct].copy()
     
-    print(f"📊 Total matches: {len(df):,}")
-    print(f"📊 Value bets found: {len(value_bets):,} ({len(value_bets)/len(df):.1%})")
+    print(f" Total matches: {len(df):,}")
+    print(f" Value bets found: {len(value_bets):,} ({len(value_bets)/len(df):.1%})")
     
     if len(value_bets) == 0:
-        print("❌ No value bets found!")
+        print(" No value bets found!")
         return {}
     
     # Simulate betting with Kelly criterion
@@ -114,7 +114,7 @@ def backtest_value_bets(
     results_df = pd.DataFrame([results])
     output_path = BACKTESTING_RESULTS_DIR / 'value_bets_backtest_summary.csv'
     results_df.to_csv(output_path, index=False)
-    print(f"\n💾 Saved results to {output_path}")
+    print(f"\n Saved results to {output_path}")
     
     return results
 
@@ -123,3 +123,4 @@ if __name__ == "__main__":
     from typing import Dict
     from training.config import TRAINING_DATA_PATHS
     backtest_value_bets(str(TRAINING_DATA_PATHS['goals']))
+

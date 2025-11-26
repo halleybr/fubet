@@ -86,7 +86,7 @@ def test_golden_bets_filter():
     print("=" * 60)
     
     for i, bet in enumerate(golden_bets, 1):
-        print(f"\n🏆 Golden Bet #{i}")
+        print(f"\n Golden Bet #{i}")
         print(f"  Match: {bet['home_team']} vs {bet['away_team']}")
         print(f"  Market: {bet['market_name']}")
         print(f"  Selection: {bet['selection_name']}")
@@ -117,7 +117,7 @@ def test_golden_bets_filter():
         if agreement < filter.min_agreement:
             reason.append(f"Low agreement ({agreement:.1%} < {filter.min_agreement:.0%})")
         
-        print(f"\n❌ {pred['home_team']} vs {pred['away_team']}")
+        print(f"\n {pred['home_team']} vs {pred['away_team']}")
         print(f"   Market: {pred['market_name']} - {pred['selection_name']}")
         print(f"   Reason: {', '.join(reason)}")
     
@@ -129,3 +129,4 @@ def test_golden_bets_filter():
 
 if __name__ == "__main__":
     test_golden_bets_filter()
+

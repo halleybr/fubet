@@ -48,10 +48,11 @@ EDUCATIONAL_NOTES = {
         "Smart Bets analyze all 4 markets to find the highest probability option."
     ),
     'matches_smart_bet': (
-        "✅ Your selection matches our Smart Bet recommendation! "
+        " Your selection matches our Smart Bet recommendation! "
         "This is the highest probability option we identified for this fixture."
     ),
     'no_smart_bet': (
         "We don't have a Smart Bet recommendation for this fixture to compare against."
     )
 }
+

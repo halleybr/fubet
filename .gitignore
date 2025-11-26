@@ -1,80 +1,33 @@
-# Python
+# Ignore Python environments
+.venv/
+.mlenv/
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
+*.pyc
 
-# Virtual Environment
-venv/
-ENV/
-env/
-.venv
+# Ignore ALL raw data directories everywhere
+raw/
+derived/
+data/
+data_ingestion/
+smart_bets_ai/training_data/
+betopia_v2/derived/
+betopia_v2/raw/
+footy_oracle_v2/raw/
 
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.DS_Store
-
-# Environment variables
-.env
-.env.local
-.env.*.local
-
-# Database
-*.db
-*.sqlite
-*.sqlite3
-
-# Logs
-*.log
-logs/
-
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-
-# Generated test data
-test-data/*_generated.json
-
-# Docker
-.dockerignore
-
-# Model artifacts
+# Ignore heavy files
+*.csv
+*.parquet
+*.json
 *.pkl
-*.joblib
-*.h5
-*.pt
-*.pth
-models/checkpoints/
 
-# Jupyter Notebooks
-.ipynb_checkpoints/
-*.ipynb
+# Allow model files explicitly
+!footy_oracle_v2/models/*.pkl
 
-# Redis
-dump.rdb
+# Ignore backups
+*.zip
+*.7z
+*.gz
 
-# OS
-Thumbs.db
+# Ignore logs
+*.log
+

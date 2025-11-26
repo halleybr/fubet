@@ -26,3 +26,4 @@ REQUIRED_FIELDS = [
     'market_name',
     'selection_name'
 ]
+

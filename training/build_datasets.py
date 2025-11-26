@@ -194,7 +194,7 @@ class DatasetBuilder:
         if not self.session:
             raise ValueError("Database session required")
         
-        print("🔄 Building Goals Over 2.5 training dataset...")
+        print(" Building Goals Over 2.5 training dataset...")
         
         # Query completed matches with results and odds
         matches = self.session.query(Match, MatchResult, MatchOdds).join(
@@ -225,9 +225,9 @@ class DatasetBuilder:
         # Save if path provided
         if out_path:
             df.to_csv(out_path, index=False)
-            print(f"✅ Saved {len(df)} matches to {out_path}")
+            print(f" Saved {len(df)} matches to {out_path}")
         
-        print(f"✅ Built Goals dataset: {len(df)} matches")
+        print(f" Built Goals dataset: {len(df)} matches")
         return df
     
     def build_training_table_for_btts(
@@ -238,7 +238,7 @@ class DatasetBuilder:
         if not self.session:
             raise ValueError("Database session required")
         
-        print("🔄 Building BTTS training dataset...")
+        print(" Building BTTS training dataset...")
         
         matches = self.session.query(Match, MatchResult, MatchOdds).join(
             MatchResult, Match.match_id == MatchResult.match_id
@@ -266,9 +266,9 @@ class DatasetBuilder:
         
         if out_path:
             df.to_csv(out_path, index=False)
-            print(f"✅ Saved {len(df)} matches to {out_path}")
+            print(f" Saved {len(df)} matches to {out_path}")
         
-        print(f"✅ Built BTTS dataset: {len(df)} matches")
+        print(f" Built BTTS dataset: {len(df)} matches")
         return df
     
     def build_training_table_for_cards(
@@ -279,7 +279,7 @@ class DatasetBuilder:
         if not self.session:
             raise ValueError("Database session required")
         
-        print("🔄 Building Cards Over 3.5 training dataset...")
+        print(" Building Cards Over 3.5 training dataset...")
         
         matches = self.session.query(Match, MatchResult, MatchOdds).join(
             MatchResult, Match.match_id == MatchResult.match_id
@@ -307,9 +307,9 @@ class DatasetBuilder:
         
         if out_path:
             df.to_csv(out_path, index=False)
-            print(f"✅ Saved {len(df)} matches to {out_path}")
+            print(f" Saved {len(df)} matches to {out_path}")
         
-        print(f"✅ Built Cards dataset: {len(df)} matches")
+        print(f" Built Cards dataset: {len(df)} matches")
         return df
     
     def build_training_table_for_corners(
@@ -320,7 +320,7 @@ class DatasetBuilder:
         if not self.session:
             raise ValueError("Database session required")
         
-        print("🔄 Building Corners Over 9.5 training dataset...")
+        print(" Building Corners Over 9.5 training dataset...")
         
         matches = self.session.query(Match, MatchResult, MatchOdds).join(
             MatchResult, Match.match_id == MatchResult.match_id
@@ -348,9 +348,9 @@ class DatasetBuilder:
         
         if out_path:
             df.to_csv(out_path, index=False)
-            print(f"✅ Saved {len(df)} matches to {out_path}")
+            print(f" Saved {len(df)} matches to {out_path}")
         
-        print(f"✅ Built Corners dataset: {len(df)} matches")
+        print(f" Built Corners dataset: {len(df)} matches")
         return df
 
 
@@ -378,7 +378,7 @@ def build_all_training_datasets():
         )
     
     print("\n" + "=" * 60)
-    print("✅ ALL DATASETS BUILT SUCCESSFULLY")
+    print(" ALL DATASETS BUILT SUCCESSFULLY")
     print("=" * 60)
 
 
@@ -429,3 +429,4 @@ def build_training_table_for_corners(session_or_data_source, out_path: str) -> N
 
 if __name__ == "__main__":
     build_all_training_datasets()
+

@@ -101,3 +101,4 @@ class GoldenBetsSelector:
             'percentage': f"{bet['probability'] * 100:.1f}%",
             'confidence': bet['confidence']
         }
+

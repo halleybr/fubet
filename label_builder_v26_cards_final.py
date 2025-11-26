@@ -1,0 +1,12 @@
+﻿import pandas as pd
+
+path = r'C:\Users\Danny\football-betting-ai-system\betopia_v2\derived\training_v26_clean\global_training_dataset_v26.csv'
+df = pd.read_csv(path)
+
+df['cards_home_total'] = df['home_cards_for_avg_5']
+df['cards_away_total'] = df['away_cards_for_avg_5']
+
+df['cards_over35_label'] = ((df['cards_home_total'] + df['cards_away_total']) >= 4).astype(int)
+
+df.to_csv(path, index=False)
+print('CARDS_FINAL_BUILT')

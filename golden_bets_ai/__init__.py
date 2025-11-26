@@ -6,3 +6,4 @@ from .filter import GoldenBetsFilter
 from .predict import GoldenBetsPredictor
 
 __all__ = ['GoldenBetsFilter', 'GoldenBetsPredictor']
+

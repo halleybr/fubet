@@ -200,3 +200,4 @@ def print_backtest_summary(results: Dict):
         print(f"Max Drawdown:   {results['max_drawdown']:.2f}%")
     
     print("=" * 60)
+

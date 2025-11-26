@@ -1,24 +1,15 @@
 """
-Advanced Feature Engineering Module
-Transforms raw match data into 100+ intelligent features for ML models
+Feature engineering public interface for Smart Bets AI.
+
+For now we only expose FeatureEngineer, which is what the
+training pipeline imports:
+
+    from smart_bets_ai.features import FeatureEngineer
 """
 
-from .core_stats import CoreStatisticsEngine
-from .head_to_head import HeadToHeadAnalyzer
-from .player_intelligence import PlayerIntelligenceEngine
-from .environmental import EnvironmentalAnalyzer
-from .momentum import MomentumAnalyzer
-from .market_specific import MarketSpecificFeatures
-from .feature_pipeline import FeaturePipeline
+from .feature_engineer import FeatureEngineer
 
-__all__ = [
-    'CoreStatisticsEngine',
-    'HeadToHeadAnalyzer',
-    'PlayerIntelligenceEngine',
-    'EnvironmentalAnalyzer',
-    'MomentumAnalyzer',
-    'MarketSpecificFeatures',
-    'FeaturePipeline'
-]
+__all__ = ["FeatureEngineer"]
 
-__version__ = '2.0.0'
+__version__ = "2.0.0"
+

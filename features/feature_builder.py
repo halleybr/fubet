@@ -102,3 +102,4 @@ class FeatureBuilder:
             'combined_cards_avg', 'combined_btts_rate',
             'home_attack_vs_away_defense', 'away_attack_vs_home_defense'
         ]
+

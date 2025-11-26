@@ -13,3 +13,4 @@ __all__ = [
     'calculate_roi',
     'calculate_kelly_stake'
 ]
+

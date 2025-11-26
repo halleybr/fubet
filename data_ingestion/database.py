@@ -39,13 +39,13 @@ SessionLocal = sessionmaker(
 def init_db():
     """Initialize database - create all tables"""
     Base.metadata.create_all(bind=engine)
-    print("✅ Database tables created successfully")
+    print(" Database tables created successfully")
 
 
 def drop_db():
     """Drop all tables - USE WITH CAUTION"""
     Base.metadata.drop_all(bind=engine)
-    print("⚠️  All database tables dropped")
+    print("  All database tables dropped")
 
 
 @contextmanager
@@ -82,3 +82,4 @@ def get_db_session() -> Session:
         yield db
     finally:
         db.close()
+

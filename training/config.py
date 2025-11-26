@@ -194,3 +194,4 @@ LOG_FORMAT = '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 # Model Version Format
 MODEL_VERSION_FORMAT = "v{major}.{minor}.{patch}"
 INITIAL_VERSION = "v1.0.0"
+

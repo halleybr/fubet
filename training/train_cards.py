@@ -49,7 +49,7 @@ def train_cards_model(data_path: str = None):
             val_predictions[model_type] = val_proba
             all_metrics[model_type] = metrics
         except Exception as e:
-            print(f"❌ Error training {model_type}: {e}")
+            print(f" Error training {model_type}: {e}")
     
     ensemble_proba = ensemble_predictions(val_predictions, ENSEMBLE_WEIGHTS)
     calibration_model = fit_calibration_model(ensemble_proba, y_val.values, CALIBRATION_METHOD)
@@ -60,7 +60,7 @@ def train_cards_model(data_path: str = None):
     test_calibrated = apply_calibration(calibration_model, test_ensemble, CALIBRATION_METHOD)
     test_metrics = calculate_metrics(y_test, test_calibrated)
     
-    print(f"\n✅ Test set performance:")
+    print(f"\n Test set performance:")
     print(f"   Log Loss:    {test_metrics['log_loss']:.4f}")
     print(f"   Brier Score: {test_metrics['brier_score']:.4f}")
     
@@ -83,9 +83,10 @@ def train_cards_model(data_path: str = None):
     with open(MODELS_DIR / 'cards' / 'ensemble_calibration.pkl', 'wb') as f:
         pickle.dump(calibration_model, f)
     
-    print("\n✅ CARDS MODEL TRAINING COMPLETE")
+    print("\n CARDS MODEL TRAINING COMPLETE")
     return {'models': models, 'test_metrics': test_metrics}
 
 
 if __name__ == "__main__":
     train_cards_model()
+
