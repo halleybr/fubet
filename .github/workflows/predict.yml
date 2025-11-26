@@ -23,6 +23,23 @@ jobs:
           python -m pip install --upgrade pip
           pip install pandas numpy scikit-learn xgboost joblib
 
+      - name: Debug - Check directory structure
+        run: |
+          echo "=== Current directory ==="
+          pwd
+          echo ""
+          echo "=== Repository structure ==="
+          ls -la
+          echo ""
+          echo "=== footy_oracle_v2 directory ==="
+          ls -la footy_oracle_v2/
+          echo ""
+          echo "=== scripts directory ==="
+          ls -la footy_oracle_v2/scripts/
+          echo ""
+          echo "=== shared directory (should exist now) ==="
+          ls -la shared/ || echo "shared/ does not exist"
+
       - name: Run daily prediction script
         run: |
           python footy_oracle_v2/scripts/run_daily_predictions.py
