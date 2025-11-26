@@ -1,0 +1,42 @@
+name: Update Hub
+
+on:
+  schedule:
+    - cron: "5 8 * * *"
+  workflow_dispatch:
+
+jobs:
+  hub:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout ML repo
+        uses: actions/checkout@v3
+
+      - name: Checkout Hub repo
+        uses: actions/checkout@v3
+        with:
+          repository: dannythehat/oracle-hub
+          token: ${{ secrets.PAT_TOKEN }}
+          path: hubrepo
+
+      - name: Copy ML outputs to hub
+        run: |
+          mkdir -p hubrepo/data
+          cp -r shared/ml_outputs/*.json hubrepo/data/
+
+      - name: Copy logs to hub
+        run: |
+          mkdir -p hubrepo/logs
+          cp -r footy_oracle_v2/logs/*.log hubrepo/logs/ 2>/dev/null || true
+
+      - name: Commit hub updates
+        run: |
+          cd hubrepo
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add .
+          git commit -m "Auto hub update"
+          git push
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}

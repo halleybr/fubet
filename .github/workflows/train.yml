@@ -1,0 +1,38 @@
+name: Train Models
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout ML repo
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run training script
+        run: |
+          python footy_oracle_v2/scripts/train_models_v27_anti_leak.py
+
+      - name: Commit trained models
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add footy_oracle_v2/models/*.pkl
+          git commit -m "Auto-trained models"
+          git push
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

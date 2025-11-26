@@ -1,0 +1,50 @@
+#name: Daily Predictions
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+jobs:
+  predict:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout ML repo
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses:actions/setup-python@v4
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run daily prediction script
+        run: |
+          python footy_oracle_v2/scripts/run_daily_predictions_v3.py
+
+      - name: Checkout frontend repo
+        uses: actions/checkout@v3
+        with:
+          repository: dannythehat/footy-oracle-v2
+          token: ${{ secrets.PAT_TOKEN }}
+          path: frontend
+
+      - name: Copy ML outputs to frontend
+        run: |
+          cp -r shared/ml_outputs/*.json frontend/public/ml_outputs/
+
+      - name: Commit frontend updates
+        run: |
+          cd frontend
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add public/ml_outputs/*.json
+          git commit -m "Auto-update ML outputs"
+          git push
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
