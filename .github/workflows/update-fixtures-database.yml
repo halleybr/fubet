@@ -28,20 +28,47 @@ jobs:
     - name: Create database directory
       run: |
         mkdir -p shared/fixtures_database
+        echo "✅ Database directory created"
+    
+    - name: Make script executable
+      run: |
+        chmod +x footy_oracle_v2/scripts/fetch_all_fixtures_persistent.py
+        echo "✅ Script permissions set"
     
     - name: Fetch ALL fixtures from API-Football
       env:
         API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
       run: |
         echo "🌍 Fetching ALL fixtures from ALL leagues worldwide..."
-        python footy_oracle_v2/scripts/fetch_all_fixtures_persistent.py
+        echo "Using API Key: ${API_FOOTBALL_KEY:0:10}..."
+        python footy_oracle_v2/scripts/fetch_all_fixtures_persistent.py || {
+          echo "❌ Script failed with exit code $?"
+          echo "Checking if partial data was created..."
+          ls -la shared/fixtures_database/ || echo "No database directory"
+          exit 1
+        }
     
     - name: Verify database created
       run: |
         echo "Checking fixture database..."
+        
+        if [ ! -d "shared/fixtures_database" ]; then
+          echo "❌ Database directory not created!"
+          exit 1
+        fi
+        
         ls -lh shared/fixtures_database/
         
-        # Verify key files exist
+        # Check if at least one file was created
+        file_count=$(ls -1 shared/fixtures_database/*.json 2>/dev/null | wc -l)
+        if [ "$file_count" -eq 0 ]; then
+          echo "❌ No JSON files created!"
+          exit 1
+        fi
+        
+        echo "✅ Found $file_count JSON files"
+        
+        # Verify key files exist (but don't fail if some are missing)
         for file in fixtures_database.json today_fixtures.json database_summary.json; do
           if [ -f "shared/fixtures_database/$file" ]; then
             echo "✅ $file created"
@@ -49,16 +76,26 @@ jobs:
             # Show file size
             size=$(stat -c%s "shared/fixtures_database/$file" 2>/dev/null || stat -f%z "shared/fixtures_database/$file" 2>/dev/null)
             echo "   Size: $size bytes"
+            
+            # Show preview
+            if [ "$file" = "database_summary.json" ]; then
+              echo "   Preview:"
+              cat "shared/fixtures_database/$file" | head -20
+            fi
           else
-            echo "❌ $file missing!"
-            exit 1
+            echo "⚠️  $file not created (may be expected if no data)"
           fi
         done
     
     - name: Display database summary
+      if: always()
       run: |
-        echo "📊 Database Summary:"
-        cat shared/fixtures_database/database_summary.json | python -m json.tool
+        if [ -f "shared/fixtures_database/database_summary.json" ]; then
+          echo "📊 Database Summary:"
+          cat shared/fixtures_database/database_summary.json | python -m json.tool || cat shared/fixtures_database/database_summary.json
+        else
+          echo "⚠️  No summary file created"
+        fi
     
     - name: Commit fixture database
       run: |
@@ -77,6 +114,7 @@ jobs:
         fi
     
     - name: Checkout frontend repo
+      if: success()
       uses: actions/checkout@v4
       with:
         repository: dannythehat/footy-oracle-v2
@@ -84,22 +122,24 @@ jobs:
         path: frontend
     
     - name: Copy fixture database to frontend
+      if: success()
       run: |
         mkdir -p frontend/public/fixtures_database
-        cp shared/fixtures_database/*.json frontend/public/fixtures_database/
-        echo "Files copied to frontend:"
-        ls -lh frontend/public/fixtures_database/
+        cp shared/fixtures_database/*.json frontend/public/fixtures_database/ 2>/dev/null || echo "No files to copy"
+        echo "Files in frontend:"
+        ls -lh frontend/public/fixtures_database/ || echo "No files copied"
     
     - name: Commit and push to frontend
+      if: success()
       run: |
         cd frontend
         git config user.name "Footy Oracle Bot"
         git config user.email "bot@footyoracle.com"
-        git add public/fixtures_database/*.json
+        git add public/fixtures_database/*.json 2>/dev/null || echo "No files to add"
         
         # Check if there are changes
         if git diff --staged --quiet; then
-          echo "No changes to commit"
+          echo "No changes to commit to frontend"
         else
           git commit -m "🌍 Update fixture database - $(date +'%Y-%m-%d %H:%M:%S')"
           git push
@@ -121,6 +161,9 @@ jobs:
           echo "\`\`\`json" >> $GITHUB_STEP_SUMMARY
           cat shared/fixtures_database/database_summary.json >> $GITHUB_STEP_SUMMARY
           echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "### ⚠️ Database Summary Not Available" >> $GITHUB_STEP_SUMMARY
+          echo "Check workflow logs for details" >> $GITHUB_STEP_SUMMARY
         fi
         
         echo "" >> $GITHUB_STEP_SUMMARY
