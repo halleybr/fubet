@@ -1,12 +1,12 @@
-name: Daily Predictions (REAL DATA)
+name: Daily AI Evaluation
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 6 * * *"  # 8am Sofia time (UTC+2)
+    - cron: "0 6 * * *"  # 8am Sofia time (6am UTC)
 
 jobs:
-  predict:
+  ai-evaluation:
     runs-on: ubuntu-latest
     
     steps:
@@ -21,9 +21,27 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pandas numpy scikit-learn xgboost joblib requests
+          pip install pandas numpy scikit-learn xgboost joblib
       
-      - name: Verify models exist
+      - name: Verify fixture database exists
+        run: |
+          echo "Checking for fixture database..."
+          if [ -f "shared/fixtures_database/today_fixtures.json" ]; then
+            echo "✅ Fixture database found"
+            
+            # Show summary
+            if [ -f "shared/fixtures_database/database_summary.json" ]; then
+              echo "📊 Database Summary:"
+              cat shared/fixtures_database/database_summary.json | python -m json.tool
+            fi
+          else
+            echo "❌ Fixture database not found!"
+            echo "⚠️  Running fixture fetch first..."
+            pip install requests
+            python footy_oracle_v2/scripts/fetch_all_fixtures_persistent.py
+          fi
+      
+      - name: Verify ML models exist
         run: |
           echo "Checking for ML models..."
           ls -lh footy_oracle_v2/models/
@@ -37,27 +55,27 @@ jobs:
             fi
           done
       
-      - name: Run REAL prediction script with API-Football
-        env:
-          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+      - name: Run AI Evaluation on Today's Fixtures
         run: |
-          echo "Starting real predictions pipeline..."
-          python footy_oracle_v2/scripts/run_real_predictions.py
+          echo "🤖 Running AI evaluation on today's fixtures..."
+          python footy_oracle_v2/scripts/run_daily_ai_evaluation.py
         continue-on-error: false
       
-      - name: Verify outputs generated
+      - name: Verify AI outputs generated
         run: |
-          echo "Checking generated outputs..."
+          echo "Checking generated AI outputs..."
           if [ -d "shared/ml_outputs" ]; then
             echo "✅ Output directory exists"
             ls -lh shared/ml_outputs/
             
             # Verify key files
-            for file in predictions.json golden_bets.json value_bets.json; do
+            for file in ai_predictions.json golden_bets.json value_bets.json; do
               if [ -f "shared/ml_outputs/$file" ]; then
                 echo "✅ $file generated"
+                
+                # Show preview
                 echo "Preview of $file:"
-                head -20 "shared/ml_outputs/$file"
+                head -30 "shared/ml_outputs/$file"
               else
                 echo "❌ $file missing!"
                 exit 1
@@ -75,7 +93,7 @@ jobs:
           token: ${{ secrets.FRONTEND_PUSH_TOKEN }}
           path: frontend
       
-      - name: Copy ML outputs to frontend
+      - name: Copy AI outputs to frontend
         run: |
           mkdir -p frontend/public/ml_outputs
           cp shared/ml_outputs/*.json frontend/public/ml_outputs/
@@ -93,7 +111,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "🤖 Update ML predictions (REAL DATA) - $(date +'%Y-%m-%d %H:%M:%S')"
+            git commit -m "🤖 Update AI predictions - $(date +'%Y-%m-%d %H:%M:%S')"
             git push
             echo "✅ Successfully pushed to frontend repo"
           fi
@@ -101,31 +119,31 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ml-outputs-real-${{ github.run_number }}
+          name: ai-evaluation-${{ github.run_number }}
           path: shared/ml_outputs/*.json
       
       - name: Create summary
         if: always()
         run: |
-          echo "## 🎯 Daily Predictions Summary" >> $GITHUB_STEP_SUMMARY
+          echo "## 🤖 Daily AI Evaluation Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Run Date:** $(date +'%Y-%m-%d %H:%M:%S')" >> $GITHUB_STEP_SUMMARY
+          echo "**Evaluation Date:** $(date +'%Y-%m-%d %H:%M:%S')" >> $GITHUB_STEP_SUMMARY
           echo "**Timezone:** Sofia (UTC+2)" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           
-          if [ -f "shared/ml_outputs/predictions.json" ]; then
-            PRED_COUNT=$(cat shared/ml_outputs/predictions.json | grep -o '"fixture_id"' | wc -l)
-            echo "### 📊 Generated Outputs" >> $GITHUB_STEP_SUMMARY
-            echo "- **Predictions:** $PRED_COUNT fixtures" >> $GITHUB_STEP_SUMMARY
+          if [ -f "shared/ml_outputs/ai_predictions.json" ]; then
+            PRED_COUNT=$(cat shared/ml_outputs/ai_predictions.json | grep -o '"fixture_id"' | wc -l)
+            echo "### 📊 AI Evaluation Results" >> $GITHUB_STEP_SUMMARY
+            echo "- **Predictions:** $PRED_COUNT fixtures analyzed" >> $GITHUB_STEP_SUMMARY
             
             if [ -f "shared/ml_outputs/golden_bets.json" ]; then
               GOLDEN_COUNT=$(cat shared/ml_outputs/golden_bets.json | grep -o '"match_id"' | wc -l)
-              echo "- **Golden Bets:** $GOLDEN_COUNT bets" >> $GITHUB_STEP_SUMMARY
+              echo "- **Golden Bets:** $GOLDEN_COUNT high-confidence bets" >> $GITHUB_STEP_SUMMARY
             fi
             
             if [ -f "shared/ml_outputs/value_bets.json" ]; then
               VALUE_COUNT=$(cat shared/ml_outputs/value_bets.json | grep -o '"match_id"' | wc -l)
-              echo "- **Value Bets:** $VALUE_COUNT bets" >> $GITHUB_STEP_SUMMARY
+              echo "- **Value Bets:** $VALUE_COUNT value opportunities" >> $GITHUB_STEP_SUMMARY
             fi
             
             if [ -f "shared/ml_outputs/betbuilder.json" ]; then
@@ -134,5 +152,10 @@ jobs:
               echo "- **Betbuilder:** ⚠️ No qualifying fixtures" >> $GITHUB_STEP_SUMMARY
             fi
           else
-            echo "❌ Predictions file not generated" >> $GITHUB_STEP_SUMMARY
+            echo "❌ AI predictions not generated" >> $GITHUB_STEP_SUMMARY
           fi
+          
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 📅 Schedule" >> $GITHUB_STEP_SUMMARY
+          echo "- **Fixture Database:** Updates every 2 hours" >> $GITHUB_STEP_SUMMARY
+          echo "- **AI Evaluation:** Runs daily at 8am Sofia time" >> $GITHUB_STEP_SUMMARY
