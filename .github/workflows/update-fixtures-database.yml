@@ -1,0 +1,129 @@
+name: Update Fixture Database (ALL Leagues)
+
+on:
+  workflow_dispatch:  # Manual trigger
+  schedule:
+    - cron: "0 */2 * * *"  # Every 2 hours (like FlashScore updates)
+
+jobs:
+  update-fixtures:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+    
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install requests
+    
+    - name: Create database directory
+      run: |
+        mkdir -p shared/fixtures_database
+    
+    - name: Fetch ALL fixtures from API-Football
+      env:
+        API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+      run: |
+        echo "🌍 Fetching ALL fixtures from ALL leagues worldwide..."
+        python footy_oracle_v2/scripts/fetch_all_fixtures_persistent.py
+    
+    - name: Verify database created
+      run: |
+        echo "Checking fixture database..."
+        ls -lh shared/fixtures_database/
+        
+        # Verify key files exist
+        for file in fixtures_database.json today_fixtures.json database_summary.json; do
+          if [ -f "shared/fixtures_database/$file" ]; then
+            echo "✅ $file created"
+            
+            # Show file size
+            size=$(stat -c%s "shared/fixtures_database/$file" 2>/dev/null || stat -f%z "shared/fixtures_database/$file" 2>/dev/null)
+            echo "   Size: $size bytes"
+          else
+            echo "❌ $file missing!"
+            exit 1
+          fi
+        done
+    
+    - name: Display database summary
+      run: |
+        echo "📊 Database Summary:"
+        cat shared/fixtures_database/database_summary.json | python -m json.tool
+    
+    - name: Commit fixture database
+      run: |
+        git config --local user.email "github-actions[bot]@users.noreply.github.com"
+        git config --local user.name "github-actions[bot]"
+        
+        git add shared/fixtures_database/
+        
+        # Only commit if there are changes
+        if git diff --staged --quiet; then
+          echo "No changes to commit"
+        else
+          git commit -m "🌍 Update fixture database - $(date +'%Y-%m-%d %H:%M:%S UTC')"
+          git push
+          echo "✅ Database updated and pushed"
+        fi
+    
+    - name: Checkout frontend repo
+      uses: actions/checkout@v4
+      with:
+        repository: dannythehat/footy-oracle-v2
+        token: ${{ secrets.FRONTEND_PUSH_TOKEN }}
+        path: frontend
+    
+    - name: Copy fixture database to frontend
+      run: |
+        mkdir -p frontend/public/fixtures_database
+        cp shared/fixtures_database/*.json frontend/public/fixtures_database/
+        echo "Files copied to frontend:"
+        ls -lh frontend/public/fixtures_database/
+    
+    - name: Commit and push to frontend
+      run: |
+        cd frontend
+        git config user.name "Footy Oracle Bot"
+        git config user.email "bot@footyoracle.com"
+        git add public/fixtures_database/*.json
+        
+        # Check if there are changes
+        if git diff --staged --quiet; then
+          echo "No changes to commit"
+        else
+          git commit -m "🌍 Update fixture database - $(date +'%Y-%m-%d %H:%M:%S')"
+          git push
+          echo "✅ Successfully pushed to frontend repo"
+        fi
+    
+    - name: Create summary
+      if: always()
+      run: |
+        echo "## 🌍 Fixture Database Update Summary" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "**Update Time:** $(date +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
+        echo "**Source:** API-Football (ALL Leagues Worldwide)" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        
+        if [ -f "shared/fixtures_database/database_summary.json" ]; then
+          echo "### 📊 Database Statistics" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`json" >> $GITHUB_STEP_SUMMARY
+          cat shared/fixtures_database/database_summary.json >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+        fi
+        
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### ✅ Next Update" >> $GITHUB_STEP_SUMMARY
+        echo "- Database updates every 2 hours automatically" >> $GITHUB_STEP_SUMMARY
+        echo "- AI evaluation runs daily at 8am Sofia time" >> $GITHUB_STEP_SUMMARY
