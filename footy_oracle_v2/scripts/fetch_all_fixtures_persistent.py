@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import List, Dict, Optional
 from collections import defaultdict
 
-API_FOOTBALL_KEY = os.getenv("API_FOOTBALL_KEY", "630aac264ef27676e498d4f4edc212e0")
+API_FOOTBALL_KEY = os.getenv("API_FOOTBALL_KEY")
 API_BASE_URL = "https://v3.football.api-sports.io"
 
 # Paths
@@ -26,9 +26,11 @@ print("="*80)
 
 def get_headers() -> Dict[str, str]:
     """Get API headers"""
+    if not API_FOOTBALL_KEY:
+        raise ValueError("❌ API_FOOTBALL_KEY environment variable not set!")
+    
     return {
-        "x-rapidapi-key": API_FOOTBALL_KEY,
-        "x-rapidapi-host": "v3.football.api-sports.io"
+        "x-apisports-key": API_FOOTBALL_KEY
     }
 
 def fetch_all_leagues() -> List[Dict]:
