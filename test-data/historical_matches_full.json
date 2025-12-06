@@ -1,25 +1,3 @@
-{
-  "metadata": {
-    "description": "Complete historical match data for AI model training (3 years: 2022-2025)",
-    "total_matches": 300,
-    "date_range": "2022-01-01 to 2025-11-14",
-    "distribution": {
-      "2022": 100,
-      "2023": 100,
-      "2024-2025": 100
-    },
-    "betting_markets_covered": [
-      "match_result (1X2)",
-      "total_goals (over/under 0.5, 1.5, 2.5, 3.5, 4.5)",
-      "both_teams_to_score (BTTS)",
-      "double_chance",
-      "corners (over/under 8.5, 9.5, 10.5)",
-      "cards (over/under 3.5, 4.5)"
-    ],
-    "leagues_covered": [
-      "Premier League", "La Liga", "Bundesliga", "Serie A", "Ligue 1",
-      "Eredivisie", "Primeira Liga", "Belgian Pro League", "Scottish Premiership", "Championship"
-    ],
-    "note": "This dataset contains realistic fake data for testing the AI prediction system. Reuse this data to test all endpoints and AI features."
-  },
-  "matches": [
+version https://git-lfs.github.com/spec/v1
+oid sha256:f172a328b382e584e0498f22e6fff5c8efba1dcac3cb0d8b0b3adfd2921ca506
+size 912

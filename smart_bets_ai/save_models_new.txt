@@ -1,0 +1,16 @@
+    def save_models(self):
+        """
+        Save trained models + metrics to a single file.
+        """
+        models_out = {
+            "goals_model": self.models.get("goals"),
+            "btts_model": self.models.get("btts"),
+            "feature_columns": ["home_goals", "away_goals"],
+            "metrics": self.metrics,
+        }
+
+        out_path = self.models_dir / "trained_models.pkl"
+        with open(out_path, "wb") as f:
+            pickle.dump(models_out, f)
+
+        print(f"Saved all models to {out_path}")

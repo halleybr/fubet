@@ -1,0 +1,24 @@
+import path from "path";
+import fs from "fs";
+
+const OUTPUT_DIR = path.join(__dirname, "..", "ml_outputs");
+
+export const loadPredictions = () => {
+  const file = path.join(OUTPUT_DIR, "predictions.json");
+  return JSON.parse(fs.readFileSync(file, "utf-8"));
+};
+
+export const loadGoldenBets = () => {
+  const file = path.join(OUTPUT_DIR, "golden_bets.json");
+  return JSON.parse(fs.readFileSync(file, "utf-8"));
+};
+
+export const loadValueBets = () => {
+  const file = path.join(OUTPUT_DIR, "value_bets.json");
+  return JSON.parse(fs.readFileSync(file, "utf-8"));
+};
+
+export const loadBetBuilders = () => {
+  const file = path.join(OUTPUT_DIR, "bet_builder.json");
+  return JSON.parse(fs.readFileSync(file, "utf-8"));
+};

@@ -1,3 +1,8 @@
+# ALWAYS ALLOW ML output JSON
+!shared/
+!shared/ml_outputs/
+!shared/ml_outputs/*.json
+
 # Ignore Python environments
 .venv/
 .mlenv/
@@ -14,7 +19,7 @@ betopia_v2/derived/
 betopia_v2/raw/
 footy_oracle_v2/raw/
 
-# Ignore heavy files
+# Ignore heavy files globally
 *.csv
 *.parquet
 *.json
@@ -30,6 +35,3 @@ footy_oracle_v2/raw/
 
 # Ignore logs
 *.log
-
-
-!shared/ml_outputs/*.json
