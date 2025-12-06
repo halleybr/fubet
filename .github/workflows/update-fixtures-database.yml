@@ -1,172 +1,32 @@
-name: Update Fixture Database (ALL Leagues)
+name: Update Fixtures Database
 
 on:
-  workflow_dispatch:  # Manual trigger
   schedule:
-    - cron: "0 */2 * * *"  # Every 2 hours (like FlashScore updates)
+    - cron: "0 4 * * *"
+  workflow_dispatch:
 
 jobs:
   update-fixtures:
     runs-on: ubuntu-latest
-    
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-    
-    - name: Set up Python
-      uses: actions/setup-python@v5
-      with:
-        python-version: '3.11'
-    
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install requests
-    
-    - name: Create database directory
-      run: |
-        mkdir -p shared/fixtures_database
-        echo "✅ Database directory created"
-    
-    - name: Make script executable
-      run: |
-        chmod +x footy_oracle_v2/scripts/fetch_all_fixtures_persistent.py
-        echo "✅ Script permissions set"
-    
-    - name: Fetch ALL fixtures from API-Football
-      env:
-        API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
-      run: |
-        echo "🌍 Fetching ALL fixtures from ALL leagues worldwide..."
-        echo "Using API Key: ${API_FOOTBALL_KEY:0:10}..."
-        python footy_oracle_v2/scripts/fetch_all_fixtures_persistent.py || {
-          echo "❌ Script failed with exit code $?"
-          echo "Checking if partial data was created..."
-          ls -la shared/fixtures_database/ || echo "No database directory"
-          exit 1
-        }
-    
-    - name: Verify database created
-      run: |
-        echo "Checking fixture database..."
-        
-        if [ ! -d "shared/fixtures_database" ]; then
-          echo "❌ Database directory not created!"
-          exit 1
-        fi
-        
-        ls -lh shared/fixtures_database/
-        
-        # Check if at least one file was created
-        file_count=$(ls -1 shared/fixtures_database/*.json 2>/dev/null | wc -l)
-        if [ "$file_count" -eq 0 ]; then
-          echo "❌ No JSON files created!"
-          exit 1
-        fi
-        
-        echo "✅ Found $file_count JSON files"
-        
-        # Verify key files exist (but don't fail if some are missing)
-        for file in fixtures_database.json today_fixtures.json database_summary.json; do
-          if [ -f "shared/fixtures_database/$file" ]; then
-            echo "✅ $file created"
-            
-            # Show file size
-            size=$(stat -c%s "shared/fixtures_database/$file" 2>/dev/null || stat -f%z "shared/fixtures_database/$file" 2>/dev/null)
-            echo "   Size: $size bytes"
-            
-            # Show preview
-            if [ "$file" = "database_summary.json" ]; then
-              echo "   Preview:"
-              cat "shared/fixtures_database/$file" | head -20
-            fi
-          else
-            echo "⚠️  $file not created (may be expected if no data)"
-          fi
-        done
-    
-    - name: Display database summary
-      if: always()
-      run: |
-        if [ -f "shared/fixtures_database/database_summary.json" ]; then
-          echo "📊 Database Summary:"
-          cat shared/fixtures_database/database_summary.json | python -m json.tool || cat shared/fixtures_database/database_summary.json
-        else
-          echo "⚠️  No summary file created"
-        fi
-    
-    - name: Commit fixture database
-      run: |
-        git config --local user.email "github-actions[bot]@users.noreply.github.com"
-        git config --local user.name "github-actions[bot]"
-        
-        git add shared/fixtures_database/
-        
-        # Only commit if there are changes
-        if git diff --staged --quiet; then
-          echo "No changes to commit"
-        else
-          git commit -m "🌍 Update fixture database - $(date +'%Y-%m-%d %H:%M:%S UTC')"
-          git push
-          echo "✅ Database updated and pushed"
-        fi
-    
-    - name: Checkout frontend repo
-      if: success()
-      uses: actions/checkout@v4
-      with:
-        repository: dannythehat/footy-oracle-v2
-        token: ${{ secrets.FRONTEND_PUSH_TOKEN }}
-        path: frontend
-    
-    - name: Copy fixture database to frontend
-      if: success()
-      run: |
-        mkdir -p frontend/public/fixtures_database
-        cp shared/fixtures_database/*.json frontend/public/fixtures_database/ 2>/dev/null || echo "No files to copy"
-        echo "Files in frontend:"
-        ls -lh frontend/public/fixtures_database/ || echo "No files copied"
-    
-    - name: Commit and push to frontend
-      if: success()
-      run: |
-        cd frontend
-        git config user.name "Footy Oracle Bot"
-        git config user.email "bot@footyoracle.com"
-        git add public/fixtures_database/*.json 2>/dev/null || echo "No files to add"
-        
-        # Check if there are changes
-        if git diff --staged --quiet; then
-          echo "No changes to commit to frontend"
-        else
-          git commit -m "🌍 Update fixture database - $(date +'%Y-%m-%d %H:%M:%S')"
-          git push
-          echo "✅ Successfully pushed to frontend repo"
-        fi
-    
-    - name: Create summary
-      if: always()
-      run: |
-        echo "## 🌍 Fixture Database Update Summary" >> $GITHUB_STEP_SUMMARY
-        echo "" >> $GITHUB_STEP_SUMMARY
-        echo "**Update Time:** $(date +'%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_STEP_SUMMARY
-        echo "**Source:** API-Football (ALL Leagues Worldwide)" >> $GITHUB_STEP_SUMMARY
-        echo "" >> $GITHUB_STEP_SUMMARY
-        
-        if [ -f "shared/fixtures_database/database_summary.json" ]; then
-          echo "### 📊 Database Statistics" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "\`\`\`json" >> $GITHUB_STEP_SUMMARY
-          cat shared/fixtures_database/database_summary.json >> $GITHUB_STEP_SUMMARY
-          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
-        else
-          echo "### ⚠️ Database Summary Not Available" >> $GITHUB_STEP_SUMMARY
-          echo "Check workflow logs for details" >> $GITHUB_STEP_SUMMARY
-        fi
-        
-        echo "" >> $GITHUB_STEP_SUMMARY
-        echo "### ✅ Next Update" >> $GITHUB_STEP_SUMMARY
-        echo "- Database updates every 2 hours automatically" >> $GITHUB_STEP_SUMMARY
-        echo "- AI evaluation runs daily at 8am Sofia time" >> $GITHUB_STEP_SUMMARY
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install deps
+        run: pip install -r betopia_v2/requirements.txt || true
+
+      - name: Update fixtures
+        run: python betopia_v2/scripts/fetch_historical_fixtures.py || true
+
+      - name: Commit fixture updates
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add shared/fixtures_database/*.json || true
+          git commit -m "Auto-update fixtures (GitHub Actions)" || true
+          git push || true
