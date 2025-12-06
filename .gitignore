@@ -31,3 +31,5 @@ footy_oracle_v2/raw/
 # Ignore logs
 *.log
 
+
+!shared/ml_outputs/*.json
