@@ -11,7 +11,7 @@ from datetime import datetime
 # Add parent directories to path
 sys.path.append(os.path.join(os.path.dirname(__file__), '../..'))
 
-from smart_bets_ai.predictor import SmartBetsPredictor
+from smart_bets_ai.predict import SmartBetsPredictor
 
 router = APIRouter(prefix="/api/v1/predictions", tags=["Bet Builder"])
 
@@ -21,13 +21,13 @@ BET_BUILDER_CONFIG = {
     "min_markets": 3,        # Need at least 3 qualifying markets
     "markets": [
         "btts",              # Both Teams to Score
-        "goals_over_2_5",    # Over 2.5 Goals
-        "corners_over_9_5",  # Over 9.5 Corners
-        "cards_over_3_5"     # Over 3.5 Cards
+        "goals",             # Over 2.5 Goals
+        "corners",           # Over 9.5 Corners
+        "cards"              # Over 3.5 Cards
     ]
 }
 
-def analyze_bet_builder_potential(match: Dict[str, Any], predictions: Dict[str, float]) -> Optional[Dict[str, Any]]:
+def analyze_bet_builder_potential(match: Dict[str, Any], predictions: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """
     Analyze a single match for bet builder potential
     
@@ -42,12 +42,15 @@ def analyze_bet_builder_potential(match: Dict[str, Any], predictions: Dict[str, 
     
     # Check each market against threshold
     for market in BET_BUILDER_CONFIG["markets"]:
-        confidence = predictions.get(f"prob_{market}", 0.0)
+        if market not in predictions:
+            continue
+            
+        confidence = predictions[market].get('probability', 0.0)
         
         if confidence >= BET_BUILDER_CONFIG["min_confidence"]:
             qualifying_markets.append({
                 "market": market,
-                "prediction": get_market_label(market),
+                "prediction": predictions[market]['selection_name'],
                 "confidence": round(confidence * 100, 1),  # Convert to percentage
                 "odds": match.get("odds", {}).get(market, None)
             })
@@ -78,16 +81,6 @@ def analyze_bet_builder_potential(match: Dict[str, Any], predictions: Dict[str, 
         "reasoning": f"{len(qualifying_markets)} markets with 75%+ confidence make this an excellent bet builder opportunity"
     }
 
-def get_market_label(market: str) -> str:
-    """Convert market key to readable label"""
-    labels = {
-        "btts": "Both Teams to Score - Yes",
-        "goals_over_2_5": "Over 2.5 Goals",
-        "corners_over_9_5": "Over 9.5 Corners",
-        "cards_over_3_5": "Over 3.5 Cards"
-    }
-    return labels.get(market, market)
-
 @router.post("/bet-builder-of-the-day")
 async def get_bet_builder_of_the_day(request: Dict[str, Any]):
     """
@@ -112,9 +105,9 @@ async def get_bet_builder_of_the_day(request: Dict[str, Any]):
                 },
                 "odds": {
                     "btts": 1.70,
-                    "goals_over_2_5": 1.85,
-                    "corners_over_9_5": 1.95,
-                    "cards_over_3_5": 2.20
+                    "goals": 1.85,
+                    "corners": 1.95,
+                    "cards": 2.20
                 }
             }
         ]
@@ -136,13 +129,13 @@ async def get_bet_builder_of_the_day(request: Dict[str, Any]):
                     "odds": 1.70
                 },
                 {
-                    "market": "corners_over_9_5",
+                    "market": "corners",
                     "prediction": "Over 9.5 Corners",
                     "confidence": 82.3,
                     "odds": 1.95
                 },
                 {
-                    "market": "cards_over_3_5",
+                    "market": "cards",
                     "prediction": "Over 3.5 Cards",
                     "confidence": 88.1,
                     "odds": 2.20
@@ -180,14 +173,18 @@ async def get_bet_builder_of_the_day(request: Dict[str, Any]):
         candidates = []
         
         for match in matches:
-            # Get ML predictions for this match
-            predictions = predictor.predict_single_match(match)
-            
-            # Check if this match qualifies as a bet builder
-            bet_builder = analyze_bet_builder_potential(match, predictions)
-            
-            if bet_builder:
-                candidates.append(bet_builder)
+            try:
+                # Get ML predictions for this match
+                predictions = predictor.predict_match(match)
+                
+                # Check if this match qualifies as a bet builder
+                bet_builder = analyze_bet_builder_potential(match, predictions)
+                
+                if bet_builder:
+                    candidates.append(bet_builder)
+            except Exception as e:
+                print(f"Error analyzing match {match.get('id')}: {e}")
+                continue
         
         # Select the best bet builder (highest combined confidence)
         best_bet_builder = None
@@ -228,9 +225,9 @@ async def get_bet_builder_config():
         "min_markets": 3,
         "available_markets": [
             "btts",
-            "goals_over_2_5",
-            "corners_over_9_5",
-            "cards_over_3_5"
+            "goals",
+            "corners",
+            "cards"
         ]
     }
     """
