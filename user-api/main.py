@@ -22,6 +22,7 @@ from smart_bets_ai.dummy_model import DummyModel
 # Import routers
 from routes.golden_bets import router as golden_bets_router
 from routes.value_bets import router as value_bets_router
+from routes.bet_builder import router as bet_builder_router
 
 # ============================================================
 # MODEL PATHS
@@ -74,6 +75,7 @@ app.add_middleware(
 # Register routers
 app.include_router(golden_bets_router)
 app.include_router(value_bets_router)
+app.include_router(bet_builder_router)
 
 
 @app.on_event("startup")
@@ -156,6 +158,8 @@ def root():
             "golden_bets": "/api/v1/predictions/golden-bets",
             "golden_bets_config": "/api/v1/predictions/golden-bets/config",
             "value_bets": "/api/v1/predictions/value-bets",
-            "value_bets_config": "/api/v1/predictions/value-bets/config"
+            "value_bets_config": "/api/v1/predictions/value-bets/config",
+            "bet_builder": "/api/v1/predictions/bet-builder-of-the-day",
+            "bet_builder_config": "/api/v1/predictions/bet-builder-of-the-day/config"
         }
     }
