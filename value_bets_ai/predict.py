@@ -11,8 +11,8 @@ from typing import List, Dict, Any
 sys.path.append(str(Path(__file__).parent.parent))
 
 from smart_bets_ai.predict import SmartBetsPredictor
-from calculator import ValueCalculator
-from config import MAX_DAILY_PICKS
+from .calculator import ValueCalculator
+from .config import MAX_DAILY_PICKS
 
 
 class ValueBetsPredictor:
