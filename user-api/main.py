@@ -13,10 +13,14 @@ sys.path.append(str(ROOT))
 # ============================================================
 import pickle
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import numpy as np
 
 from smart_bets_ai.dummy_model import DummyModel
+
+# Import routers
+from routes.golden_bets import router as golden_bets_router
 
 # ============================================================
 # MODEL PATHS
@@ -51,12 +55,28 @@ class PredictionRequest(BaseModel):
 # ============================================================
 # FASTAPI APP
 # ============================================================
-app = FastAPI()
+app = FastAPI(
+    title="Football Betting AI System",
+    description="ML-powered football betting predictions API",
+    version="1.0.0"
+)
+
+# Add CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # In production, replace with specific origins
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Register routers
+app.include_router(golden_bets_router)
 
 
 @app.on_event("startup")
 def startup():
-    print("🚀 Starting Smart Bets API...")
+    print("🚀 Starting Football Betting AI API...")
     load_smart_bets_models()
 
 
@@ -120,4 +140,18 @@ def health():
     return {
         "status": "healthy",
         "smart_bets_loaded": smart_bets_models is not None,
+    }
+
+
+@app.get("/")
+def root():
+    return {
+        "message": "Football Betting AI System API",
+        "version": "1.0.0",
+        "endpoints": {
+            "health": "/api/health",
+            "smart_bets": "/api/smart-bets/predict",
+            "golden_bets": "/api/v1/predictions/golden-bets",
+            "golden_bets_config": "/api/v1/predictions/golden-bets/config"
+        }
     }
