@@ -7,7 +7,7 @@ from pathlib import Path
 app = FastAPI()
 
 BASE = Path(__file__).resolve().parents[0]
-MODELS = BASE.parents[0] / "football-betting-ai-system" / "footy_oracle_v2" / "models"
+MODELS = BASE / "models"
 
 MODEL_OVER25 = joblib.load(MODELS / "over25_v27_anti_leak.pkl")
 MODEL_BTTS = joblib.load(MODELS / "btts_v27_anti_leak.pkl")
