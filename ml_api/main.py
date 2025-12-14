@@ -52,10 +52,44 @@ class FixtureFeatures(BaseModel):
 class PredictionRequest(BaseModel):
     fixtures: List[FixtureFeatures]
 
+class BetBuilderMatch(BaseModel):
+    id: str
+    home_team: str
+    away_team: str
+    date: str
+    league: str
+    datetime: str
+    stats: Dict[str, float]
+    odds: Dict[str, float]
+
+class BetBuilderRequest(BaseModel):
+    matches: List[BetBuilderMatch]
+
 # Helper functions
 def extract_features(fixture_data: Dict[str, float]) -> pd.DataFrame:
     """Convert fixture features dict to DataFrame for model input"""
     return pd.DataFrame([fixture_data])
+
+def extract_features_from_stats(stats: Dict[str, float]) -> Dict[str, float]:
+    """Convert bet builder stats to ML features"""
+    return {
+        'home_goals_scored_avg': stats.get('home_goals_avg', 1.5),
+        'home_goals_conceded_avg': 1.2,
+        'away_goals_scored_avg': stats.get('away_goals_avg', 1.3),
+        'away_goals_conceded_avg': 1.4,
+        'home_btts_percentage': 0.5,
+        'away_btts_percentage': 0.5,
+        'home_over25_percentage': 0.5,
+        'away_over25_percentage': 0.5,
+        'home_corners_avg': stats.get('home_corners_avg', 5.0),
+        'away_corners_avg': stats.get('away_corners_avg', 5.0),
+        'home_cards_avg': stats.get('home_cards_avg', 2.5),
+        'away_cards_avg': stats.get('away_cards_avg', 2.5),
+        'home_form_points': 5,
+        'away_form_points': 5,
+        'is_home_favorite': 1,
+        'league_id': 39,
+    }
 
 def make_predictions(features_df: pd.DataFrame) -> Dict[str, Any]:
     """Generate predictions from all 4 models"""
@@ -111,6 +145,34 @@ def calculate_golden_bet_score(predictions: Dict, odds: Optional[Dict] = None) -
                 odds_bonus += 0.05
     
     return min(avg_confidence + confidence_bonus + odds_bonus, 1.0)
+
+def calculate_bet_builder_score(predictions: Dict, odds: Dict) -> float:
+    """Calculate bet builder score for multi-market selection"""
+    # Get confidence for positive predictions only
+    positive_preds = [
+        pred for pred in predictions.values() 
+        if pred["prediction"] == True
+    ]
+    
+    if len(positive_preds) < 2:
+        return 0.0
+    
+    # Average confidence of positive predictions
+    avg_confidence = sum(p["confidence"] for p in positive_preds) / len(positive_preds)
+    
+    # Combined odds (multiply individual odds)
+    combined_odds = 1.0
+    for market, pred in predictions.items():
+        if pred["prediction"] and market in odds:
+            combined_odds *= odds.get(market, 1.5)
+    
+    # Score balances confidence and value
+    # Prefer 2-3 markets with high confidence over 4 markets with lower confidence
+    market_count_factor = min(len(positive_preds) / 3.0, 1.0)
+    
+    score = (avg_confidence * 0.7) + (min(combined_odds / 10, 1.0) * 0.3) * market_count_factor
+    
+    return score
 
 # API Endpoints
 @app.get("/health")
@@ -263,6 +325,96 @@ def get_value_bets(request: PredictionRequest, min_edge: float = 0.05):
         "timestamp": datetime.utcnow().isoformat()
     }
 
+@app.post("/api/v1/predictions/bet-builder-of-the-day")
+def get_bet_builder_of_the_day(request: BetBuilderRequest):
+    """Get Bet Builder of the Day - best multi-market opportunity"""
+    try:
+        logger.info(f"🎯 Bet Builder request for {len(request.matches)} matches")
+        
+        bet_builders = []
+        
+        for match in request.matches:
+            try:
+                # Extract features from match stats
+                features = extract_features_from_stats(match.stats)
+                features_df = extract_features(features)
+                
+                # Get predictions
+                predictions = make_predictions(features_df)
+                
+                # Calculate bet builder score
+                score = calculate_bet_builder_score(predictions, match.odds)
+                
+                if score > 0:
+                    # Build markets list for positive predictions
+                    markets = []
+                    combined_odds = 1.0
+                    combined_confidence = 0.0
+                    
+                    for market_key, pred in predictions.items():
+                        if pred["prediction"]:
+                            market_name = {
+                                "over_25_goals": "Over 2.5 Goals",
+                                "btts": "Both Teams to Score",
+                                "corners_over_95": "Over 9.5 Corners",
+                                "cards_over_35": "Over 3.5 Cards"
+                            }.get(market_key, market_key)
+                            
+                            odd = match.odds.get(market_key.replace("_", ""), 1.85)
+                            combined_odds *= odd
+                            
+                            markets.append({
+                                "market": market_key,
+                                "prediction": market_name,
+                                "confidence": round(pred["confidence"] * 100, 1),
+                                "odds": odd
+                            })
+                    
+                    if markets:
+                        combined_confidence = sum(m["confidence"] for m in markets) / len(markets)
+                        
+                        bet_builders.append({
+                            "match_id": match.id,
+                            "home_team": match.home_team,
+                            "away_team": match.away_team,
+                            "league": match.league,
+                            "datetime": match.datetime,
+                            "markets": markets,
+                            "combined_confidence": round(combined_confidence, 1),
+                            "combined_odds": round(combined_odds, 2),
+                            "score": score,
+                            "reasoning": f"High-confidence multi-market opportunity with {len(markets)} converging predictions"
+                        })
+            except Exception as e:
+                logger.error(f"Error processing match {match.id}: {e}")
+                continue
+        
+        if not bet_builders:
+            return {
+                "success": True,
+                "bet_builder": None,
+                "message": "No suitable bet builder found"
+            }
+        
+        # Sort by score and get the best one
+        bet_builders.sort(key=lambda x: x["score"], reverse=True)
+        best_builder = bet_builders[0]
+        
+        # Remove score from response (internal metric)
+        del best_builder["score"]
+        
+        logger.info(f"✅ Best Bet Builder: {best_builder['home_team']} vs {best_builder['away_team']}")
+        
+        return {
+            "success": True,
+            "bet_builder": best_builder,
+            "timestamp": datetime.utcnow().isoformat()
+        }
+        
+    except Exception as e:
+        logger.error(f"Bet Builder error: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 @app.get("/")
 def root():
     """Root endpoint with API info"""
@@ -275,7 +427,8 @@ def root():
             "predict": "/predict (POST)",
             "predictions": "/predictions (POST)",
             "golden_bets": "/golden-bets (POST)",
-            "value_bets": "/value-bets (POST)"
+            "value_bets": "/value-bets (POST)",
+            "bet_builder": "/api/v1/predictions/bet-builder-of-the-day (POST)"
         }
     }
 
